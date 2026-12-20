@@ -1,16 +1,11 @@
 {
-  "fixed": [
-    {
-      "name": "نور ستارز",
-      "id": "1783000246840",
-      "platform": "يوتيوب",
-      "newUrl": "https://www.youtube.com/@Narobeauty",
-      "newCount": 17000000,
-      "oldUrl": "https://www.youtube.com/@noorstars",
-      "storedCount": 25000000
-    }
-  ],
+  "fixed": [],
   "blocked": [
+    {
+      "name": "أبو فلة",
+      "id": "200001",
+      "platform": "يوتيوب"
+    },
     {
       "name": "أسيل عمران",
       "id": "1783000246782",
@@ -88,6 +83,11 @@
       "id": "1783000246840",
       "platform": "تيك توك",
       "wasAlreadyBlocked": true
+    },
+    {
+      "name": "نور ستارز",
+      "id": "1783000246840",
+      "platform": "يوتيوب"
     },
     {
       "name": "فاريال فيري",
