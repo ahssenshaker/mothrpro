@@ -1,0 +1,72 @@
+import { createClient } from '@supabase/supabase-js'
+import { PLAN_IDS, dodoBaseUrl, productIdForPlan } from './_dodo.js'
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY
+)
+
+// Creates a Dodo Payments checkout session for the signed-in user and returns
+// its hosted URL. Body: { plan: 'credits'|'annual'|'lifetime', lang?: 'ar'|'en', platform?: 'app' }
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'POST') return res.status(405).end()
+
+  const auth = req.headers.authorization || ''
+  if (!auth.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' })
+
+  const { data: { user }, error: authErr } = await supabase.auth.getUser(auth.slice(7))
+  if (authErr || !user) return res.status(401).json({ error: 'Invalid token' })
+
+  const email = user.email?.toLowerCase().trim()
+  if (!email) return res.status(400).json({ error: 'No email' })
+
+  const { plan, lang, platform } = req.body || {}
+  if (!PLAN_IDS.includes(plan)) return res.status(400).json({ error: 'Invalid plan' })
+
+  const apiKey = process.env.DODO_PAYMENTS_API_KEY
+  const productId = productIdForPlan(plan)
+  if (!apiKey || !productId) {
+    console.error('[checkout] Dodo Payments is not configured for plan:', plan)
+    return res.status(500).json({ error: 'Payment is not configured' })
+  }
+
+  const origin = `https://${req.headers.host}`
+  const isApp = platform === 'app'
+
+  try {
+    const r = await fetch(`${dodoBaseUrl()}/checkouts`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        product_cart: [{ product_id: productId, quantity: 1 }],
+        customer: { email },
+        billing_address: { country: 'SA' },
+        billing_currency: 'SAR',
+        // The webhook uses this to find the account and plan to activate.
+        metadata: { user_id: user.id, account_email: email, plan },
+        // In the app, this deep link is what closes the in-app browser.
+        return_url: isApp ? 'moatherpro://payment-success' : `${origin}/thankyou`,
+        ...(isApp ? {} : { cancel_url: `${origin}/` }),
+        customization: { force_language: lang === 'en' ? 'en' : 'ar' },
+        feature_flags: {
+          redirect_immediately: true,
+          // Keeps the payment's email equal to the account's email.
+          allow_customer_editing_email: false,
+        },
+      }),
+    })
+    const body = await r.json().catch(() => ({}))
+    if (!r.ok || !body.checkout_url) {
+      console.error('[checkout] Dodo Payments error:', r.status, JSON.stringify(body))
+      return res.status(502).json({ error: 'Could not start checkout' })
+    }
+    return res.status(200).json({ checkout_url: body.checkout_url })
+  } catch (e) {
+    console.error('[checkout] Request failed:', e.message)
+    return res.status(502).json({ error: 'Could not start checkout' })
+  }
+}

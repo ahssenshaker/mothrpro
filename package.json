@@ -4,6 +4,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "@vercel/kv": "^2.0.0",
-    "playwright": "^1.44.0"
+    "playwright": "^1.44.0",
+    "standardwebhooks": "^1.4.2"
   }
 }

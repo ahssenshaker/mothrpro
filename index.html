@@ -89,7 +89,6 @@
 .user-bar-plan{cursor:pointer}
 .user-bar-plan:hover{opacity:.8}
 
-@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(400px) rotate(720deg);opacity:0}}
 @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
 /* UPGRADE MODAL */
 .upgrade-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
@@ -651,7 +650,6 @@ padding:7px 10px;
 .tour-btn-skip:hover{color:var(--text);border-color:var(--muted)}
 
 </style>
-<script src="https://app.lemonsqueezy.com/js/lemon.js" defer></script>
 <style>
 .sar{display:inline-block;width:.75em;height:.75em;vertical-align:-.1em;fill:currentColor}
 </style>
@@ -740,7 +738,7 @@ padding:7px 10px;
           <li>أسعار وروابط وإحصاءات</li>
           <li>صلاحية دائمة للمفتوحين</li>
         </ul>
-        <button class="plan-card-btn" onclick="handleLsClick(event,'credits')">اشتر الآن</button>
+        <button class="plan-card-btn" onclick="startCheckout(event,'credits')">اشتر الآن</button>
       </div>
       <!-- Pro (Annual) -->
       <div class="plan-card featured">
@@ -754,7 +752,7 @@ padding:7px 10px;
           <li>أسعار وروابط وإحصاءات</li>
           <li>يتجدد سنوياً</li>
         </ul>
-        <button class="plan-card-btn" onclick="handleLsClick(event,'annual')">اشتر الآن</button>
+        <button class="plan-card-btn" onclick="startCheckout(event,'annual')">اشتر الآن</button>
       </div>
       <!-- Pro Plus (Lifetime) -->
       <div class="plan-card">
@@ -767,49 +765,14 @@ padding:7px 10px;
           <li>أسعار وروابط وإحصاءات</li>
           <li>بدون تجديد أبداً</li>
         </ul>
-        <button class="plan-card-btn" onclick="handleLsClick(event,'lifetime')">اشتر الآن</button>
+        <button class="plan-card-btn" onclick="startCheckout(event,'lifetime')">اشتر الآن</button>
       </div>
     </div>
     <div style="font-size:11px;color:var(--muted2);margin-bottom:8px;line-height:1.8">
       بعد الدفع سيُفعَّل حسابك تلقائياً خلال دقيقة ✓<br>
-      يدعم Visa / Mastercard / PayPal
+      يدعم Visa / Mastercard / Apple Pay
     </div>
     <button class="upgrade-close" onclick="closeUpgrade()">إغلاق</button>
-  </div>
-  <!-- LS CHECKOUT IFRAME VIEW -->
-  <div id="lsIframeView" style="display:none;flex-direction:column;width:100%;height:100%;min-height:600px;position:relative">
-    <button onclick="closeLsIframe()" style="position:absolute;top:10px;right:12px;z-index:10;background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:18px;cursor:pointer;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center">✕</button>
-    <div id="lsIframeLoader" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--s1);border-radius:16px;z-index:5;gap:16px">
-      <div style="width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite"></div>
-      <div style="font-size:14px;color:var(--muted2)" data-i18n="upgrade.loading">جارٍ تحميل صفحة الدفع...</div>
-    </div>
-    <iframe id="lsIframe" src="" style="width:100%;flex:1;border:none;border-radius:16px;min-height:600px;opacity:0;transition:opacity 0.4s" allowfullscreen allow="payment"></iframe>
-  </div>
-  <!-- THANK YOU VIEW -->
-  <div id="lsThankyouView" style="display:none;background:var(--s1);border:1px solid var(--border2);border-radius:22px;width:100%;padding:28px;text-align:center;overflow:hidden;position:relative">
-    <div id="lsConfettiContainer" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0"></div>
-    <div style="position:relative;z-index:1">
-      <div style="width:80px;height:80px;background:rgba(16,185,129,0.12);border:2px solid rgba(16,185,129,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;animation:popIn .5s cubic-bezier(0.175,0.885,0.32,1.275) forwards">✅</div>
-      <h2 style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#fff,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px">تم الدفع بنجاح! 🎉</h2>
-      <p style="font-size:14px;color:var(--muted2);margin-bottom:20px;line-height:1.7">مرحباً بك في مؤثر برو — سيُفعَّل حسابك خلال دقيقة واحدة تلقائياً</p>
-      <div style="background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:20px;text-align:right">
-        <div style="display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)">
-          <div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,0.15);color:var(--green);border:1px solid rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">✓</div>
-          <div><div style="font-size:13px;font-weight:700">تم الدفع بنجاح</div><div style="font-size:11px;color:var(--muted2)">استلمنا دفعتك وجارٍ تفعيل حسابك</div></div>
-        </div>
-        <div style="display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)">
-          <div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.15);color:var(--accent);border:1px solid rgba(59,130,246,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">2</div>
-          <div><div style="font-size:13px;font-weight:700">تفعيل الحساب تلقائياً</div><div style="font-size:11px;color:var(--muted2)">سيُفعَّل حسابك خلال دقيقة واحدة تلقائياً</div></div>
-        </div>
-        <div style="display:flex;align-items:flex-start;gap:12px;padding:8px 0">
-          <div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.15);color:var(--accent);border:1px solid rgba(59,130,246,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">3</div>
-          <div><div style="font-size:13px;font-weight:700">ابدأ الاستخدام</div><div style="font-size:11px;color:var(--muted2)">أغلق هذه النافذة وستجد حسابك مفعّلاً</div></div>
-        </div>
-      </div>
-      <div id="lsActivationStatus" style="font-size:12px;color:var(--muted2);margin-bottom:10px;min-height:18px"></div>
-      <button onclick="closeUpgrade();location.reload()" id="lsStartBtn" style="display:block;width:100%;background:linear-gradient(135deg,var(--accent),#2563eb);color:#fff;border:none;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">🚀 ابدأ الاستخدام الآن</button>
-      <button onclick="closeUpgrade()" style="display:block;width:100%;background:transparent;color:var(--muted2);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;cursor:pointer">إغلاق</button>
-    </div>
   </div>
   </div>
 </div>
@@ -1067,6 +1030,7 @@ const TRANSLATIONS = {
     'upgrade.pay_btn': '💳 ادفع الآن — 149 <svg class="sar" aria-label="ريال سعودي"><use href="#sar"/></svg>',
     'upgrade.close': 'إغلاق',
     'upgrade.loading': 'جارٍ تحميل صفحة الدفع...',
+    'upgrade.error': 'تعذّر فتح صفحة الدفع، حاول مرة أخرى أو تواصل معنا',
     'loading.text': 'جاري تحميل بيانات المؤثرين...',
     'header.sub': 'دليل المؤثرين الموثّق · أسعار وروابط مباشرة',
     'stat.all': 'الكل',
@@ -1152,7 +1116,7 @@ const TRANSLATIONS = {
     'currency': 'ر.س',
     'badge.new': '✨ جديد',
     'upgrade.first150': '⚡ أنت ضمن أول ١٥٠ مشترك — ادفع مرة واحدة واستمتع بالوصول الكامل.<br>بعد اكتمال الـ ١٥٠ سيتحوّل السعر إلى اشتراك سنوي.',
-    'upgrade.payment_note': 'بعد الدفع سيُفعَّل حسابك تلقائياً خلال دقيقة ✓<br>يدعم Visa / Mastercard / PayPal',
+    'upgrade.payment_note': 'بعد الدفع سيُفعَّل حسابك تلقائياً خلال دقيقة ✓<br>يدعم Visa / Mastercard / Apple Pay',
     'admin.title': 'لوحة إدارة المؤثرين',
     'admin.sub': 'أضف، عدّل، احذف، ارفع الصور والكفر، أو استورد قائمة من المؤثرين.',
     'admin.btn.new': '＋ مؤثر جديد',
@@ -1256,6 +1220,7 @@ const TRANSLATIONS = {
     'upgrade.pay_btn': '💳 Pay Now — SAR 149',
     'upgrade.close': 'Close',
     'upgrade.loading': 'Loading payment page...',
+    'upgrade.error': 'Could not open the payment page. Please try again or contact us.',
     'loading.text': 'Loading influencer data...',
     'header.sub': 'Verified Influencer Directory · Prices & Direct Links',
     'stat.all': 'All',
@@ -1341,7 +1306,7 @@ const TRANSLATIONS = {
     'currency': 'SAR',
     'badge.new': '✨ New',
     'upgrade.first150': '⚡ You\'re among the first 150 subscribers — pay once and get full access.<br>After the 150 spots are filled, pricing will switch to an annual subscription.',
-    'upgrade.payment_note': 'Your account activates automatically within 1 minute after payment ✓<br>Supports Visa / Mastercard / PayPal',
+    'upgrade.payment_note': 'Your account activates automatically within 1 minute after payment ✓<br>Supports Visa / Mastercard / Apple Pay',
     'admin.title': 'Influencer Management Panel',
     'admin.sub': 'Add, edit, delete, upload photos & covers, or import influencers from Excel.',
     'admin.btn.new': '＋ New Influencer',
@@ -1473,25 +1438,6 @@ function initLang() {
 }
 
 // ═══════════════════════════════════════════
-// LEMON SQUEEZY CHECKOUT URLS
-// ═══════════════════════════════════════════
-window.LS_PLANS = {
-  credits:  'https://moatherpro.lemonsqueezy.com/checkout/buy/5c6a8277-c31d-4f29-b40f-44e22fdaf99e',
-  annual:   'https://moatherpro.lemonsqueezy.com/checkout/buy/1c3132f7-85d2-4bef-9e5d-50a0daffd046',
-  lifetime: 'https://moatherpro.lemonsqueezy.com/checkout/buy/e674bbca-e1ec-4758-badc-06de80f70bce',
-};
-// Test-mode checkout URLs — used when ?lstest=1 is in the URL
-window.LS_PLANS_TEST = {
-  credits:  'https://moatherpro.lemonsqueezy.com/checkout/buy/74f45c77-eb40-4957-9071-0ee3b689aa0d',
-  annual:   'https://moatherpro.lemonsqueezy.com/checkout/buy/3ee484a6-ffbd-4e3b-a068-f17abb3ed778',
-  lifetime: 'https://moatherpro.lemonsqueezy.com/checkout/buy/09278b5a-d701-4b32-9e2f-9fdfaa5d6d20',
-};
-// Persist test mode across OAuth redirect (Google login clears the query param)
-// ?lstest=1 turns test mode on (persists in localStorage); ?lstest=0 turns it off
-;(function(){const p=new URLSearchParams(window.location.search);if(p.get('lstest')==='1')localStorage.setItem('ls_test_mode','1');else if(p.get('lstest')==='0')localStorage.removeItem('ls_test_mode');})();
-const _lsTestMode = localStorage.getItem('ls_test_mode') === '1';
-
-// ═══════════════════════════════════════════
 // SUPABASE CONFIG
 // ═══════════════════════════════════════════
 const SUPA_URL = 'https://pvafqzhowebbmahbonfm.supabase.co';
@@ -1504,7 +1450,6 @@ let _subscriberData = null;
 let authMode = 'login';
 let userCreditsRemaining = 0;
 let userUnlockedIds = new Set();
-let _lsSelectedPlan = 'annual';
 
 // ═══════════════════════════════════════════
 // AUTH UI
@@ -1905,7 +1850,7 @@ function openMyPlan() {
   if (isAnnualPro) {
     // Annual Pro → offer one-click upgrade to lifetime برو بلس
     document.getElementById('mpCtaLabel').textContent = isAr ? 'الترقية لبرو بلس (مدى الحياة)' : 'Upgrade to Pro Plus (Lifetime)';
-    ctaBtn.onclick = () => { closeMyPlan(); directCheckout('lifetime'); };
+    ctaBtn.onclick = () => { closeMyPlan(); startCheckout(null, 'lifetime'); };
     ctaSec.style.display = 'block';
   } else if (plan === 'free' || isTrial || isCredits) {
     const ctaLabel = isCredits
@@ -1927,125 +1872,44 @@ function closeMyPlan() {
   document.getElementById('myPlanOverlay').classList.remove('open');
 }
 
-function buildLsUrl(plan, embed) {
-  const email = currentUser?.email || '';
-  const plans = _lsTestMode ? window.LS_PLANS_TEST : window.LS_PLANS;
-  const base = (plans || {})[plan] || plans?.annual || '';
-  if (!base) return '#';
-  const emailParams = email
-    ? ('&checkout[email]=' + encodeURIComponent(email) + '&checkout[custom][account_email]=' + encodeURIComponent(email))
-    : '';
-  const countryParam = '&checkout[billing_address_country]=SA';
-  if (embed) {
-    return base + '?embed=1&checkout[locale]=en' + countryParam + emailParams;
-  } else {
-    const successUrl = encodeURIComponent(window.location.origin + '/thankyou');
-    return base + '?checkout[locale]=en' + countryParam + emailParams + '&redirect_url=' + successUrl;
-  }
-}
-var _lsIsMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-function handleLsClick(e, plan) {
-  e.preventDefault();
-  e.stopPropagation();
-  _lsSelectedPlan = plan || 'annual';
+// Opens the Dodo Payments hosted checkout. The session is created server-side
+// (/api/checkout) so the payment is tied to the signed-in account.
+let _checkoutBusy = false;
+async function startCheckout(e, plan) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (_checkoutBusy) return;
+  _checkoutBusy = true;
+  const btn = e?.currentTarget;
+  const btnText = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = t('upgrade.loading'); }
   const priceMap = { credits: 49, annual: 149, lifetime: 349 };
-  gtag('event','begin_checkout',{event_category:'subscription',event_label:_lsSelectedPlan,value:priceMap[_lsSelectedPlan]||149});
-  if (_lsIsMobile) {
-    window.location.href = buildLsUrl(_lsSelectedPlan, false);
-  } else {
-    var url = buildLsUrl(_lsSelectedPlan, true);
-    var iframe = document.getElementById('lsIframe');
-    var loader = document.getElementById('lsIframeLoader');
-    iframe.style.opacity = '0';
-    loader.style.display = 'flex';
-    iframe.onload = null;
-    iframe.src = url;
-    iframe.onload = function() {
-      setTimeout(function() {
-        loader.style.display = 'none';
-        iframe.style.opacity = '1';
-      }, 1200);
-    };
-    document.querySelector('.upgrade-box').style.display = 'none';
-    document.getElementById('lsIframeView').style.display = 'flex';
+  gtag('event','begin_checkout',{event_category:'subscription',event_label:plan,value:priceMap[plan]});
+  try {
+    const { data: { session } } = await supa.auth.getSession();
+    const res = await fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session?.access_token || '') },
+      body: JSON.stringify({ plan, lang: currentLang })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.checkout_url) throw new Error(body.error || 'checkout failed');
+    // /thankyou compares against this to tell when the purchase has landed
+    sessionStorage.setItem('checkout_prev', JSON.stringify({
+      plan: _subscriberData?.plan || 'free',
+      credits: _subscriberData?.credits_remaining || 0,
+      expires: _subscriberData?.expires_at || null
+    }));
+    window.location.href = body.checkout_url;
+  } catch (err) {
+    console.error('[checkout]', err);
+    alert(t('upgrade.error'));
+  } finally {
+    _checkoutBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = btnText; }
   }
-}
-function closeLsIframe() {
-  var iframe = document.getElementById('lsIframe');
-  var loader = document.getElementById('lsIframeLoader');
-  iframe.onload = null;
-  iframe.src = '';
-  iframe.style.opacity = '0';
-  loader.style.display = 'flex';
-  document.getElementById('lsIframeView').style.display = 'none';
-  document.querySelector('.upgrade-box').style.display = '';
-}
-function startProPolling() {
-  if (!currentUser) return;
-  var statusEl = document.getElementById('lsActivationStatus');
-  var startBtn = document.getElementById('lsStartBtn');
-  var attempts = 0, maxAttempts = 30;
-  var prevPlan = _subscriberData?.plan || 'free';
-  var prevCredits = _subscriberData?.credits_remaining || 0;
-  statusEl.textContent = '⏳ جارٍ تفعيل حسابك...';
-  var interval = setInterval(async function() {
-    attempts++;
-    try {
-      var { data } = await supa.from('subscribers').select('plan,credits_remaining').eq('email', currentUser.email).single();
-      var activated = data && (
-        (data.plan === 'pro') ||
-        (data.plan === 'credits' && (prevPlan !== 'credits' || data.credits_remaining > prevCredits))
-      );
-      if (activated) {
-        clearInterval(interval);
-        statusEl.innerHTML = '✅ تم تفعيل حسابك بنجاح!';
-        statusEl.style.color = 'var(--green)';
-        startBtn.textContent = '🚀 ابدأ الاستخدام الآن ✓';
-        setTimeout(function() { closeUpgrade(); location.reload(); }, 1500);
-      } else if (attempts >= maxAttempts) {
-        clearInterval(interval);
-        statusEl.textContent = 'سيُفعَّل حسابك قريباً — يمكنك إغلاق النافذة والمحاولة لاحقاً';
-      }
-    } catch(e) {}
-  }, 2000);
 }
 function closeUpgrade() {
   document.getElementById('upgradeModal').classList.remove('open');
-  // Reset to initial upgrade box view so next open starts fresh
-  var iframe = document.getElementById('lsIframe');
-  var loader = document.getElementById('lsIframeLoader');
-  iframe.onload = null;
-  iframe.src = '';
-  iframe.style.opacity = '0';
-  loader.style.display = 'flex';
-  document.getElementById('lsIframeView').style.display = 'none';
-  document.querySelector('.upgrade-box').style.display = '';
-}
-
-// Open checkout directly inside the upgrade popup (skips plan-selection step)
-function directCheckout(plan) {
-  openUpgrade();
-  _lsSelectedPlan = plan;
-  if (_lsIsMobile) {
-    window.location.href = buildLsUrl(plan, false);
-    return;
-  }
-  var url = buildLsUrl(plan, true);
-  var iframe = document.getElementById('lsIframe');
-  var loader = document.getElementById('lsIframeLoader');
-  iframe.style.opacity = '0';
-  loader.style.display = 'flex';
-  iframe.onload = null;
-  iframe.src = url;
-  iframe.onload = function() {
-    setTimeout(function() {
-      loader.style.display = 'none';
-      iframe.style.opacity = '1';
-    }, 1200);
-  };
-  document.querySelector('.upgrade-box').style.display = 'none';
-  document.getElementById('lsIframeView').style.display = 'flex';
 }
 
 // ═══════════════════════════════════════════
@@ -3988,34 +3852,6 @@ function setMobView(cols){
 (function(){
   try{var c=parseInt(localStorage.getItem('mobViewCols')||'1');if([1,2,4].indexOf(c)>-1)setMobView(c);}catch(e){}
 })();
-</script>
-<script>
-window.addEventListener("message", function(event) {
-  try {
-    var data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-    if (data && data.event === "Checkout.Success") {
-      // Hide iframe, show thank you inside modal
-      document.getElementById('lsIframe').src = '';
-      document.getElementById('lsIframeView').style.display = 'none';
-      document.getElementById('lsThankyouView').style.display = 'block';
-      // Poll Supabase until plan = pro (max 60s)
-      startProPolling();
-      // Confetti
-      var colors = ['#63b3ed','#f6c74d','#68d391','#b794f4','#fc8181','#06b6d4'];
-      var container = document.getElementById('lsConfettiContainer');
-      for (var i = 0; i < 50; i++) {
-        (function(i) {
-          setTimeout(function() {
-            var el = document.createElement('div');
-            el.style.cssText = 'position:absolute;width:'+(6+Math.random()*8)+'px;height:'+(6+Math.random()*8)+'px;border-radius:2px;background:'+colors[Math.floor(Math.random()*colors.length)]+';left:'+(Math.random()*100)+'%;top:-10px;animation:confettiFall '+(1.5+Math.random()*2)+'s linear forwards;';
-            container.appendChild(el);
-            setTimeout(function(){ el.remove(); }, 4000);
-          }, i * 50);
-        })(i);
-      }
-    }
-  } catch (e) {}
-});
 </script>
 </body>
 

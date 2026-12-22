@@ -1,3 +1,7 @@
+// LEGACY — Lemon Squeezy. New purchases go through Dodo Payments (/api/checkout
+// and /api/dodo-webhook). This stays only for people who subscribed before the
+// switch (yearly renewals, refunds) and for installed app versions that still
+// open the old checkout. Delete it once no Lemon Squeezy subscription is active.
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
 
@@ -64,10 +68,8 @@ export default async function handler(req, res) {
   const logPrefix = isTestMode ? '[TEST]' : '[LIVE]'
   console.log(`${logPrefix} Lemon Squeezy webhook:`, { eventName, accountEmail, variantId })
 
-  // Test mode: process normally so you can verify the full flow, but log clearly
-  if (isTestMode) {
-    console.log('[TEST] ⚠️ Test mode event — DB will be updated with test data')
-  }
+  // Test cards must never unlock a real plan.
+  if (isTestMode) return res.status(200).json({ ok: true, ignored: 'test mode' })
 
   if (!accountEmail) {
     return res.status(400).json({ error: 'No email in payload' })
