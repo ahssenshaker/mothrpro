@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { View, Text, Modal, TouchableOpacity, ScrollView, StyleSheet } from 'react-native'
+import { View, Text, Modal, TouchableOpacity, ScrollView, StyleSheet, Alert } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
 import * as Linking from 'expo-linking'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
-import { PLANS, Plan, buildCheckoutUrl } from '@/lib/plans'
+import { PLANS, Plan } from '@/lib/plans'
+import { createCheckout } from '@/lib/api'
 import { flexRow, textAlign as textAlignFor } from '@/lib/rtl'
 import { Colors, Spacing, FontSize, Radius } from '@/constants/theme'
 
@@ -22,16 +23,23 @@ export default function UpgradeModal({ visible, onClose }: Props) {
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('idle')
 
   async function handleBuy(planId: Plan['id']) {
+    if (!session?.access_token) return
     setBuyingPlan(planId)
     try {
       const redirectUrl = Linking.createURL('payment-success')
-      const url = buildCheckoutUrl(planId, session?.user?.email, redirectUrl)
+      const url = await createCheckout(session.access_token, planId, lang)
       // openAuthSessionAsync (not openBrowserAsync) closes the in-app browser
-      // automatically once Lemon Squeezy navigates to redirect_url - the same
-      // moatherpro:// deep-link mechanism as Google sign-in, instead of
-      // leaving the user to close the tab manually.
+      // automatically once checkout returns to the moatherpro:// deep link -
+      // the same mechanism as Google sign-in, instead of leaving the user to
+      // close the tab manually.
       const result = await WebBrowser.openAuthSessionAsync(url, redirectUrl)
       if (result.type !== 'success') return
+      // Checkout also returns here after a failed payment, with ?status=failed
+      const status = Linking.parse(result.url).queryParams?.status
+      if (status === 'failed' || status === 'cancelled') {
+        Alert.alert(t('paymentFailed'))
+        return
+      }
 
       // Show a visible "activating" state instead of silently polling in the
       // background - the webhook that activates the plan runs server-side
@@ -52,6 +60,8 @@ export default function UpgradeModal({ visible, onClose }: Props) {
           setPaymentStatus('slow')
         }
       }, 3_000)
+    } catch {
+      Alert.alert(t('checkoutError'))
     } finally {
       setBuyingPlan(null)
     }

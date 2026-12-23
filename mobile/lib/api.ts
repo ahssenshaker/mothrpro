@@ -96,6 +96,19 @@ export async function activateUser(accessToken: string) {
   return res.json() as Promise<{ activated: boolean; plan: string }>
 }
 
+// Creates a Dodo Payments checkout session on the server and returns its URL.
+// platform 'app' makes it return to the moatherpro://payment-success deep link.
+export async function createCheckout(accessToken: string, plan: 'credits' | 'annual' | 'lifetime', lang: 'ar' | 'en') {
+  const res = await fetch(`${API_BASE}/api/checkout`, {
+    method: 'POST',
+    headers: makeHeaders(accessToken),
+    body: JSON.stringify({ plan, lang, platform: 'app' }),
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok || !json.checkout_url) throw new Error(json.error || 'checkout failed')
+  return json.checkout_url as string
+}
+
 // Spends one credit permanently unlocking a single influencer (the 'credits'
 // plan tier - api/unlock-influencer.js lives on the server, not in this repo).
 export async function unlockInfluencer(accessToken: string, influencerId: number) {

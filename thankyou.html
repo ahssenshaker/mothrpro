@@ -149,11 +149,7 @@
     <div class="steps-title" id="tyOrderTitle">تفاصيل الطلب</div>
     <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">
       <span style="color:var(--muted)" id="tyOrderNumLabel">رقم الطلب</span>
-      <span id="orderNum" style="font-weight:700;color:var(--accent);direction:ltr">#—</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">
-      <span style="color:var(--muted)" id="tyOrderTotalLabel">المبلغ المدفوع</span>
-      <span id="orderTotal" style="font-weight:700;color:var(--green)">—</span>
+      <span id="orderNum" style="font-size:12px;word-break:break-all;font-weight:700;color:var(--accent);direction:ltr">#—</span>
     </div>
     <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px">
       <span style="color:var(--muted)" id="tyOrderEmailLabel">البريد الإلكتروني</span>
@@ -172,24 +168,22 @@
 </div>
 
 <script>
-// Read order info from URL (Lemon Squeezy passes these)
+// Dodo Payments appends payment_id / subscription_id, status and email. The
+// status is only a display hint — activation always comes from the webhook.
+const returnParams = new URLSearchParams(window.location.search);
+const paymentFailed = ['failed', 'cancelled'].includes(returnParams.get('status'));
 (function() {
-  const params = new URLSearchParams(window.location.search);
-  const orderId = params.get('order_id') || params.get('order-id');
-  const total = params.get('total') || params.get('order_total');
-  const email = params.get('email') || params.get('customer_email');
-
-  if (orderId || email) {
-    document.getElementById('orderBox').style.display = 'block';
-    if (orderId) document.getElementById('orderNum').textContent = '#' + orderId;
-    if (total) document.getElementById('orderTotal').textContent = (parseFloat(total)/100).toFixed(0) + ' ر.س';
-    if (email) document.getElementById('orderEmail').textContent = email;
-  }
+  const orderId = returnParams.get('payment_id') || returnParams.get('subscription_id');
+  const email = returnParams.get('email');
+  if (paymentFailed || (!orderId && !email)) return;
+  document.getElementById('orderBox').style.display = 'block';
+  if (orderId) document.getElementById('orderNum').textContent = orderId;
+  if (email) document.getElementById('orderEmail').textContent = email;
 })();
 
 // Confetti
 const colors = ['#3b82f6','#f59e0b','#10b981','#8b5cf6','#ef4444','#06b6d4'];
-for (let i = 0; i < 60; i++) {
+for (let i = 0; i < 60 && !paymentFailed; i++) {
   setTimeout(() => {
     const el = document.createElement('div');
     el.className = 'confetti-piece';
@@ -214,6 +208,19 @@ const SUPA_URL = 'https://pvafqzhowebbmahbonfm.supabase.co';
 const SUPA_KEY = 'sb_publishable_CcZXntzMg13wEWURu_373g_uoqF3Wzk';
 const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 
+// What the account looked like before checkout (saved by index.html). Someone
+// who already had credits or an annual plan is "activated" only once it changes.
+let prevSub = null;
+try { prevSub = JSON.parse(sessionStorage.getItem('checkout_prev')); } catch (e) {}
+
+function isActivated(d) {
+  if (!d || !['pro', 'credits'].includes(d.plan)) return false;
+  if (!prevSub) return true;
+  return d.plan !== prevSub.plan
+    || (d.credits_remaining || 0) > prevSub.credits
+    || (d.expires_at || null) !== prevSub.expires;
+}
+
 let checkCount = 0;
 let checkInterval;
 
@@ -227,10 +234,11 @@ async function checkActivation() {
   // creates the row with a fresh id instead of the auth user's id, so an
   // id-keyed lookup here would never see the activation.
   const { data } = await supa.from('subscribers')
-    .select('plan').eq('email', session.user.email).single();
+    .select('plan, credits_remaining, expires_at').eq('email', session.user.email).single();
 
-  if (data?.plan === 'pro') {
+  if (isActivated(data)) {
     clearInterval(checkInterval);
+    sessionStorage.removeItem('checkout_prev');
     document.querySelector('.success-icon').textContent = '🎉';
     document.querySelector('h1').textContent = ty('activated');
     setTimeout(() => { window.location.href = 'https://moatherpro.com'; }, 1500);
@@ -250,7 +258,7 @@ async function checkActivation() {
 }
 
 // Start checking after 5 seconds
-setTimeout(() => {
+if (!paymentFailed) setTimeout(() => {
   checkInterval = setInterval(checkActivation, 10000);
   checkActivation();
 }, 5000);
@@ -264,10 +272,12 @@ var TY={
     step1_label:'تم الدفع بنجاح',step1_desc:'استلمنا دفعتك وجارٍ تفعيل حسابك',
     step2_label:'تفعيل الحساب تلقائياً',step2_desc:'سيُفعَّل حسابك خلال دقيقة واحدة تلقائياً',
     step3_label:'ادخل للمنصة وابدأ',step3_desc:'سجّل دخول بنفس الإيميل الذي استخدمته عند الدفع',
-    order_title:'تفاصيل الطلب',order_num:'رقم الطلب',order_total:'المبلغ المدفوع',order_email:'البريد الإلكتروني',
+    order_title:'تفاصيل الطلب',order_num:'رقم الطلب',order_email:'البريد الإلكتروني',
     info_text:'إذا لم يُفعَّل حسابك خلال <strong>5 دقائق</strong>، تواصل معنا وسنحل المشكلة فوراً.',
     cta_btn:'🚀 ادخل للمنصة الآن',logo:'🌟 مؤثر برو',
     checking:'جاري التحقق من التفعيل...',activated:'تم التفعيل! جاري التوجيه...',
+    failed_h1:'لم تكتمل عملية الدفع',failed_subtitle:'لم يُفعَّل أي اشتراك. ارجع للمنصة وحاول مرة أخرى، أو استخدم بطاقة مختلفة.',
+    failed_cta:'العودة للمنصة',
     not_activated:'لم يتم التفعيل تلقائياً — تواصل معنا'
   },
   en:{
@@ -278,10 +288,12 @@ var TY={
     step1_label:'Payment Confirmed',step1_desc:'We received your payment and your account is being activated',
     step2_label:'Automatic Account Activation',step2_desc:'Your account will be activated automatically within one minute',
     step3_label:'Log In and Get Started',step3_desc:'Sign in with the same email you used during payment',
-    order_title:'Order Details',order_num:'Order Number',order_total:'Amount Paid',order_email:'Email Address',
+    order_title:'Order Details',order_num:'Order Number',order_email:'Email Address',
     info_text:'If your account is not activated within <strong>5 minutes</strong>, contact us and we\'ll resolve it immediately.',
     cta_btn:'🚀 Enter the Platform Now',logo:'🌟 Moather Pro',
     checking:'Checking activation...',activated:'Activated! Redirecting...',
+    failed_h1:'Payment not completed',failed_subtitle:'Nothing was activated. Go back and try again, or use a different card.',
+    failed_cta:'Back to the platform',
     not_activated:'Automatic activation failed — contact us'
   }
 };
@@ -298,11 +310,20 @@ function applyLangTY(l){
     tyStep2Label:'step2_label',tyStep2Desc:'step2_desc',
     tyStep3Label:'step3_label',tyStep3Desc:'step3_desc',
     tyOrderTitle:'order_title',tyOrderNumLabel:'order_num',
-    tyOrderTotalLabel:'order_total',tyOrderEmailLabel:'order_email',
+    tyOrderEmailLabel:'order_email',
     tyCtaBtn:'cta_btn',tyLogo:'logo'};
   Object.keys(m).forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=ty(m[id]);});
   var info=document.getElementById('tyInfoText');
   if(info)info.innerHTML=ty('info_text');
+  if(paymentFailed){
+    document.querySelector('.success-icon').textContent='❌';
+    document.getElementById('tyH1').textContent=ty('failed_h1');
+    document.getElementById('tySubtitle').textContent=ty('failed_subtitle');
+    document.getElementById('tyCtaBtn').textContent=ty('failed_cta');
+    document.querySelector('.steps-card').style.display='none';
+    document.querySelector('.info-box').style.display='none';
+    document.title=ty('failed_h1');
+  }
 }
 function toggleLang(){
   var l=localStorage.getItem('lang')||'ar';

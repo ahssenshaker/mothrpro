@@ -1,4 +1,4 @@
-// Mirrors window.LS_PLANS / buildLsUrl() / the plan-card content in index.html.
+// Mirrors the plan-card content in index.html. Checkout: createCheckout() in api.ts.
 // Source: uploaded index_41.html (2026-08-09) — the live site had moved past
 // what was committed to the repo (single 149 SAR/month plan).
 
@@ -55,26 +55,3 @@ export const PLANS: Plan[] = [
     featuresEn: ['Lifetime full access', 'Pricing, links & stats', 'Never renews'],
   },
 ]
-
-const LS_CHECKOUT_URLS: Record<Plan['id'], string> = {
-  credits: 'https://moatherpro.lemonsqueezy.com/checkout/buy/5c6a8277-c31d-4f29-b40f-44e22fdaf99e',
-  annual: 'https://moatherpro.lemonsqueezy.com/checkout/buy/1c3132f7-85d2-4bef-9e5d-50a0daffd046',
-  lifetime: 'https://moatherpro.lemonsqueezy.com/checkout/buy/e674bbca-e1ec-4758-badc-06de80f70bce',
-}
-
-export function buildCheckoutUrl(planId: Plan['id'], email: string | undefined, redirectUrl: string): string {
-  const base = LS_CHECKOUT_URLS[planId]
-  const params = new URLSearchParams({
-    'checkout[locale]': 'en',
-    'checkout[billing_address_country]': 'SA',
-    // Lemon Squeezy navigates here once checkout completes - a moatherpro://
-    // deep link, so WebBrowser.openAuthSessionAsync can detect it and close
-    // the in-app browser automatically, the same way Google sign-in does.
-    redirect_url: redirectUrl,
-  })
-  if (email) {
-    params.set('checkout[email]', email)
-    params.set('checkout[custom][account_email]', email)
-  }
-  return `${base}?${params.toString()}`
-}
