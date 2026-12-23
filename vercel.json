@@ -11,6 +11,10 @@
   ],
   "headers": [
     {
+      "source": "/.well-known/apple-developer-merchantid-domain-association",
+      "headers": [{ "key": "Content-Type", "value": "text/plain" }]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
@@ -20,7 +24,7 @@
         { "key": "X-Frame-Options",         "value": "DENY" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.dodopayments.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://pvafqzhowebbmahbonfm.supabase.co wss://pvafqzhowebbmahbonfm.supabase.co https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://api.resend.com https://*.dodopayments.com; frame-src https://*.dodopayments.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.dodopayments.com https://applepay.cdn-apple.com https://*.forter.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://pvafqzhowebbmahbonfm.supabase.co wss://pvafqzhowebbmahbonfm.supabase.co https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://api.resend.com https://*.dodopayments.com https://applepay.cdn-apple.com https://*.forter.com; frame-src https://*.dodopayments.com; object-src 'none'; base-uri 'self'; form-action 'self';"
         }
       ]
     }
