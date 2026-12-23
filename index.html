@@ -2177,6 +2177,8 @@ function applyProRestrictions() {
       } catch(e) {}
     }
   }
+  // The landing page's "start free" buttons: open on the sign-up tab
+  if (new URLSearchParams(location.search).has('signup')) switchAuthTab('signup');
   if (!hasToken) {
     document.getElementById('authScreen').style.display = 'flex';
   }
