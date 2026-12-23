@@ -213,6 +213,13 @@ const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 let prevSub = null;
 try { prevSub = JSON.parse(sessionStorage.getItem('checkout_prev')); } catch (e) {}
 
+// Sale reporting — see trackPurchase() in index.html
+const sale = sessionStorage.getItem('checkout_track');
+if (sale && ['succeeded', 'active'].includes(returnParams.get('status'))) {
+  sessionStorage.removeItem('checkout_track');
+  gtag('event', 'purchase', JSON.parse(sale));
+}
+
 function isActivated(d) {
   if (!d || !['pro', 'credits'].includes(d.plan)) return false;
   if (!prevSub) return true;

@@ -1703,6 +1703,13 @@ async function showDashboard() {
   // Clear any stale "0 نتيجة" that initLang() may have written before data loaded
   const ri = document.getElementById('resultInfo'); if (ri) ri.textContent = '';
 
+  // Count a new account once, whether it came from the form or from Google
+  const _signupKey = 'signup_tracked_' + currentUser.id;
+  if (Date.now() - new Date(currentUser.created_at) < 86400000 && !localStorage.getItem(_signupKey)) {
+    localStorage.setItem(_signupKey, '1');
+    gtag('event', 'sign_up', { method: currentUser.app_metadata?.provider || 'email' });
+  }
+
   // Show tour on first login — per-user key so new accounts always see it
   const _tourKey = currentUser ? 'tour_seen_' + currentUser.id : 'tour_seen';
   if (!localStorage.getItem(_tourKey)) {
@@ -1980,7 +1987,7 @@ async function startCheckout(e, plan) {
   document.getElementById('coLoader').style.display = '';
   showCheckoutError('');
   showUpgradeView('checkoutView');
-  gtag('event','begin_checkout',{event_category:'subscription',event_label:plan,value:CHECKOUT_PRICES[plan]});
+  gtag('event','begin_checkout',{event_category:'subscription',event_label:plan,value:CHECKOUT_PRICES[plan],currency:'SAR'});
   try {
     const { data: { session } } = await supa.auth.getSession();
     const res = await fetch('/api/checkout', {
@@ -1999,6 +2006,7 @@ async function startCheckout(e, plan) {
     // Some banks verify the card (3-D Secure) on their own page and come back
     // to /thankyou, which compares against this snapshot.
     sessionStorage.setItem('checkout_prev', JSON.stringify(prev));
+    sessionStorage.setItem('checkout_track', JSON.stringify({ transaction_id: 'web_' + Date.now(), value: CHECKOUT_PRICES[plan], currency: 'SAR', event_label: plan }));
 
     const sdk = window.DodoPaymentsCheckout?.DodoPayments;
     if (!sdk) { window.location.href = body.checkout_url; return; } // SDK blocked: hosted page
@@ -2068,7 +2076,17 @@ function onCheckoutEvent(ev) {
   }
 }
 
+// Reports the sale to Analytics / Google Ads. The stored entry is used once, so
+// a wallet payment that also passes through /thankyou is not counted twice.
+function trackPurchase() {
+  const sale = sessionStorage.getItem('checkout_track');
+  if (!sale) return;
+  sessionStorage.removeItem('checkout_track');
+  gtag('event', 'purchase', JSON.parse(sale));
+}
+
 function handleCheckoutStatus(status) {
+  if (['succeeded', 'active'].includes(status)) trackPurchase();
   if (['failed', 'cancelled'].includes(status)) showCheckoutError(t('checkout.failed'));
   else if (['succeeded', 'active', 'processing'].includes(status)) showCheckoutThanks();
 }
@@ -2094,6 +2112,7 @@ function pollActivation(prev, run) {
     );
     if (activated) {
       clearInterval(_checkoutPoll);
+      trackPurchase();
       showCheckoutThanks();
       document.getElementById('coStatus').textContent = t('checkout.activated');
       setTimeout(() => location.reload(), 2500);
