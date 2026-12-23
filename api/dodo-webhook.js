@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { Webhook } from 'standardwebhooks'
 import crypto from 'crypto'
-import { PLAN_IDS, planForProductId } from './_dodo.js'
+import { PLAN_IDS, dodoBaseUrl, planForProductId, productIdForPlan } from './_dodo.js'
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -99,6 +99,38 @@ async function grantAnnual(account, nextBillingDate) {
   })
 }
 
+// Someone who buys lifetime access must not be charged for the yearly plan again.
+async function cancelAnnualRenewal(data) {
+  const customerId = data.customer?.customer_id
+  if (!customerId) throw new Error('lifetime payment without a customer_id')
+
+  const dodo = async (path, options) => {
+    const r = await fetch(`${dodoBaseUrl()}/subscriptions${path}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${process.env.DODO_PAYMENTS_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+    })
+    if (!r.ok) throw new Error(`Dodo ${r.status}: ${await r.text()}`)
+    return r.json()
+  }
+
+  const { items = [] } = await dodo(`?customer_id=${encodeURIComponent(customerId)}&page_size=100`)
+  for (const sub of items) {
+    if (sub.product_id !== productIdForPlan('annual') || sub.cancel_at_next_billing_date) continue
+    if (!['active', 'past_due', 'on_hold', 'paused'].includes(sub.status)) continue
+    // Anything but 'active' may be about to retry a charge, so end it now.
+    await dodo(`/${encodeURIComponent(sub.subscription_id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(sub.status === 'active'
+        ? { cancel_at_next_billing_date: true }
+        : { status: 'cancelled' }),
+    })
+    console.log('🔁 [dodo] Annual renewal cancelled:', sub.subscription_id)
+  }
+}
+
 // ─── Payments ────────────────────────────────────────────────────────────────
 
 async function handlePaymentSucceeded(data) {
@@ -124,6 +156,8 @@ async function handlePaymentSucceeded(data) {
     const existing = must(await supabase.from('dodo_payments')
       .select('status').eq('payment_id', data.payment_id).single())
     if (existing.status === 'processing') throw new Error('payment is still being processed')
+    // The first delivery may have failed after granting access (see below).
+    if (plan === 'lifetime' && existing.status === 'processed') await cancelAnnualRenewal(data)
     return
   }
 
@@ -139,6 +173,10 @@ async function handlePaymentSucceeded(data) {
   must(await supabase.from('dodo_payments')
     .update({ status: 'processed' }).eq('payment_id', data.payment_id))
   console.log('✅ [dodo] Payment processed:', plan, data.payment_id)
+
+  // Last, so that a Dodo API error never delays the access that was paid for.
+  // It still fails the delivery, and Dodo's retry runs only this step again.
+  if (plan === 'lifetime') await cancelAnnualRenewal(data)
 }
 
 async function revokePayment(paymentId) {
