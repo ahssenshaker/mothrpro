@@ -4,6 +4,7 @@
     { "source": "/thankyou",  "destination": "/thankyou.html"  },
     { "source": "/privacy",   "destination": "/privacy.html"   },
     { "source": "/refund",    "destination": "/refund.html"    },
+    { "source": "/terms",     "destination": "/terms.html"     },
     { "source": "/landing",   "destination": "/landing.html"   },
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/sw.js",     "destination": "/sw.js"          },

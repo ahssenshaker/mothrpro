@@ -8,19 +8,22 @@ const supabase = createClient(
 
 // The site's own palette (index.html :root), so the form embedded in the
 // upgrade popup looks like part of the page.
+//
+// Do not set text_primary, text_secondary or border_primary: Dodo also writes
+// them into variables its page reads as hsl(var(--foreground)), where a colour
+// value is invalid. The headings and the prefilled email then turn black, which
+// is unreadable in dark mode. Dodo's own defaults for these are near-white.
 const CHECKOUT_THEME = {
   radius: '10px',
   dark: {
     bg_primary: '#0e1422', bg_secondary: '#131c2e',
-    border_primary: '#26324a', border_secondary: '#1c2740',
-    text_primary: '#e2e8f0', text_secondary: '#94a3b8', text_placeholder: '#64748b',
+    border_secondary: '#1c2740', text_placeholder: '#94a3b8',
     button_primary: '#63b3ed', button_primary_hover: '#4299e1', button_text_primary: '#07090f',
     input_focus_border: '#63b3ed',
   },
   light: {
     bg_primary: '#ffffff', bg_secondary: '#f1f5f9',
-    border_primary: '#d5dde7', border_secondary: '#e2e8f0',
-    text_primary: '#1e293b', text_secondary: '#64748b', text_placeholder: '#94a3b8',
+    border_secondary: '#e2e8f0', text_placeholder: '#64748b',
     button_primary: '#2563eb', button_primary_hover: '#1d4ed8', button_text_primary: '#ffffff',
     input_focus_border: '#2563eb',
   },

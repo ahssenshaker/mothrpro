@@ -119,6 +119,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     </div>
   </div>
 
+  <div class="highlight renewal" style="background:rgba(99,179,237,.06);border-color:rgba(99,179,237,.15)">
+    <div class="highlight-icon">🔁</div>
+    <div class="highlight-text">
+      <strong>تجديد الاشتراك السنوي:</strong> باقة برو تتجدد تلقائياً كل سنة. يمكنك إلغاء التجديد في أي وقت قبل موعده من <a href="/dashboard" style="color:var(--accent)">لوحة حسابك</a> ← إدارة الاشتراك والفواتير، ويبقى وصولك حتى نهاية الفترة المدفوعة. الإلغاء يوقف الخصم القادم ولا يسترد مبلغ الفترة الحالية.
+    </div>
+  </div>
+
   <div class="section">
     <div class="section-num">١</div>
     <div class="section-title">طبيعة المنتج الرقمي</div>
@@ -208,7 +215,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <p>ننصحك بما يلي قبل إتمام الشراء:</p>
       <p>• تسجيل حساب مجاني واستعراض المحتوى المتاح للتأكد من ملاءمة المنصة لاحتياجاتك</p>
       <p>• التواصل معنا لأي استفسار قبل الدفع</p>
-      <p>• قراءة <a href="/privacy-policy.html" style="color:var(--accent)">سياسة الخصوصية</a> لفهم كيفية تعاملنا مع بياناتك</p>
+      <p>• قراءة <a href="/privacy.html" style="color:var(--accent)">سياسة الخصوصية</a> لفهم كيفية تعاملنا مع بياناتك</p>
     </div>
   </div>
 
@@ -228,6 +235,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <a href="/">الرئيسية</a>
     <a href="/privacy.html">سياسة الخصوصية</a>
     <a href="https://moatherpro.com/refund">سياسة الاسترداد</a>
+    <a href="/terms">الشروط والأحكام</a>
   </div>
 </footer>
 
@@ -239,6 +247,7 @@ ar:{
   htitle:'سياسة الاسترداد والمبالغ',
   hsub:'يرجى قراءة هذه السياسة بعناية قبل إتمام عملية الشراء',
   norefund:'<strong>سياسة عدم الاسترداد:</strong> جميع عمليات الشراء على منصة مؤثر برو نهائية وغير قابلة للاسترداد. بإتمامك عملية الدفع، فإنك تقر بموافقتك على هذه السياسة.',
+  renewal:'<strong>تجديد الاشتراك السنوي:</strong> باقة برو تتجدد تلقائياً كل سنة. يمكنك إلغاء التجديد في أي وقت قبل موعده من <a href="/dashboard" style="color:var(--accent)">لوحة حسابك</a> ← إدارة الاشتراك والفواتير، ويبقى وصولك حتى نهاية الفترة المدفوعة. الإلغاء يوقف الخصم القادم ولا يسترد مبلغ الفترة الحالية.',
   s:[
     {t:'طبيعة المنتج الرقمي',b:'<p>مؤثر برو منصة رقمية تتيح الوصول الفوري لتحليلات وبيانات المؤثرين. نظراً لطبيعة المنتج الرقمي الذي يُتاح فور إتمام الدفع، لا يمكن "إعادة" المنتج كما هو الحال مع المنتجات المادية.</p><p>بمجرد تفعيل حسابك والوصول للمحتوى، تعتبر عملية الشراء مكتملة ونهائية.</p>'},
     {t:'ملخص السياسة'},
@@ -256,7 +265,7 @@ ar:{
   ],
   ctitle:'هل لديك استفسار؟',csub:'تواصل معنا قبل أو بعد الشراء وسنرد عليك خلال 24 ساعة',
   footer:'© 2025 مؤثر برو · جميع الحقوق محفوظة',
-  flinks:['الرئيسية','سياسة الخصوصية','سياسة الاسترداد'],
+  flinks:['الرئيسية','سياسة الخصوصية','سياسة الاسترداد','الشروط والأحكام'],
 },
 en:{
   pageTitle:'Refund Policy — Moather Pro',
@@ -264,6 +273,7 @@ en:{
   htitle:'Refund & Payment Policy',
   hsub:'Please read this policy carefully before completing your purchase',
   norefund:'<strong>No-Refund Policy:</strong> All purchases on Moather Pro are final and non-refundable. By completing your payment, you acknowledge your agreement to this policy.',
+  renewal:'<strong>Yearly renewal:</strong> the Pro plan renews automatically every year. You can cancel the renewal at any time before it is due from <a href="/dashboard" style="color:var(--accent)">your dashboard</a> → Manage Subscription & Invoices, and you keep access until the end of the paid period. Cancelling stops the next charge; it does not refund the current period.',
   s:[
     {t:'Digital Product Nature',b:'<p>Moather Pro is a digital platform providing immediate access to influencer analytics and data. Due to the digital nature of the product — which becomes available upon payment completion — it cannot be "returned" as with physical goods.</p><p>Once your account is activated and you access the content, the purchase is considered complete and final.</p>'},
     {t:'Policy Summary'},
@@ -281,7 +291,7 @@ en:{
   ],
   ctitle:'Have a question?',csub:"Contact us before or after your purchase and we'll respond within 24 hours",
   footer:'© 2025 Moather Pro · All rights reserved',
-  flinks:['Home','Privacy Policy','Refund Policy'],
+  flinks:['Home','Privacy Policy','Refund Policy','Terms of Service'],
 }
 };
 function applyLangRT(l){
@@ -292,6 +302,7 @@ function applyLangRT(l){
   var ht=document.querySelector('.hero-title');if(ht)ht.textContent=t.htitle;
   var hs=document.querySelector('.hero-sub');if(hs)hs.textContent=t.hsub;
   var nr=document.querySelector('.highlight .highlight-text');if(nr)nr.innerHTML=t.norefund;
+  var rn=document.querySelector('.renewal .highlight-text');if(rn)rn.innerHTML=t.renewal;
   var secs=document.querySelectorAll('.section');
   t.s.forEach(function(s,i){
     if(!secs[i])return;

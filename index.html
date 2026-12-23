@@ -807,7 +807,7 @@ padding:7px 10px;
     <div id="dodoCheckout"></div>
     <div class="co-foot">
       <button type="button" onclick="backToPlans()" data-i18n="checkout.back">تغيير الخطة</button>
-      <a href="/refund" target="_blank" rel="noopener" data-i18n="footer.refund">سياسة الاسترداد</a>
+      <span><a href="/terms" target="_blank" rel="noopener" data-i18n="footer.terms">الشروط والأحكام</a> · <a href="/refund" target="_blank" rel="noopener" data-i18n="footer.refund">سياسة الاسترداد</a></span>
     </div>
   </div>
   <!-- THANK YOU VIEW -->
@@ -1067,7 +1067,6 @@ const TRANSLATIONS = {
     'upgrade.feat4': 'توزيع الجمهور بالعمر والجنس',
     'upgrade.old_price': '299 <svg class="sar" aria-label="ريال سعودي"><use href="#sar"/></svg>',
     'upgrade.price': '149 <svg class="sar" aria-label="ريال سعودي"><use href="#sar"/></svg>',
-    'upgrade.price_sub': '✅ دفعة واحدة فقط — بدون اشتراك سنوي',
     'upgrade.email_warning_title': '⚠️ مهم قبل الدفع',
     'upgrade.email_warning': 'استخدم نفس البريد الإلكتروني المسجّل في حسابك هنا — حتى يتفعّل حسابك تلقائياً بعد الدفع.',
     'upgrade.pay_btn': '💳 ادفع الآن — 149 <svg class="sar" aria-label="ريال سعودي"><use href="#sar"/></svg>',
@@ -1226,7 +1225,7 @@ const TRANSLATIONS = {
     'admin.no_results': 'لا توجد نتائج.',
     'admin.saving': 'جاري الحفظ...',
     'footer.privacy': 'سياسة الخصوصية',
-    'footer.refund': 'سياسة الاسترداد',
+    'footer.refund': 'سياسة الاسترداد', 'footer.terms': 'الشروط والأحكام',
     'footer.copy': '© 2025 مؤثر برو',
   },
   en: {
@@ -1267,7 +1266,6 @@ const TRANSLATIONS = {
     'upgrade.feat4': 'Audience breakdown by age & gender',
     'upgrade.old_price': 'SAR 299',
     'upgrade.price': 'SAR 149',
-    'upgrade.price_sub': '✅ One-time payment — no annual subscription',
     'upgrade.email_warning_title': '⚠️ Important before paying',
     'upgrade.email_warning': 'Use the same email you registered with here — so your account activates automatically after payment.',
     'upgrade.pay_btn': '💳 Pay Now — SAR 149',
@@ -1426,7 +1424,7 @@ const TRANSLATIONS = {
     'admin.no_results': 'No results.',
     'admin.saving': 'Saving...',
     'footer.privacy': 'Privacy Policy',
-    'footer.refund': 'Refund Policy',
+    'footer.refund': 'Refund Policy', 'footer.terms': 'Terms of Service',
     'footer.copy': '© 2025 Moather Pro',
   }
 };
@@ -1912,6 +1910,11 @@ function openMyPlan() {
   document.getElementById('mpRows').innerHTML = rows.map(([l, v]) =>
     `<div class="myplan-row"><span class="myplan-row-label">${l}</span><span class="myplan-row-val">${v}</span></div>`
   ).join('');
+
+  // Lifetime and credit buyers may still have a yearly subscription running
+  const manage = document.getElementById('mpManage');
+  manage.textContent = isAr ? 'إدارة الاشتراك والفواتير' : 'Manage Subscription & Invoices';
+  manage.style.display = isPro || isCredits ? 'block' : 'none';
 
   // Upgrade CTA
   const ctaSec = document.getElementById('mpCta');
@@ -3193,6 +3196,7 @@ initLang();
     <div class="myplan-cta" id="mpCta" style="display:none">
       <button class="user-bar-upgrade" id="mpCtaBtn" onclick="closeMyPlan();openUpgrade()">⭐ <span id="mpCtaLabel">ترقية للبرو</span></button>
     </div>
+    <a id="mpManage" href="/dashboard" style="display:none;text-align:center;padding:0 24px 16px;font-size:13px;color:var(--accent)"></a>
     <div class="myplan-footer">
       <button class="user-bar-logout" onclick="handleLogout()"><span id="mpLogoutLabel">خروج</span></button>
     </div>
@@ -4036,6 +4040,7 @@ window.goPage = function(p) {
   <div style="font-size:12px;color:#64748b">
     <a href="https://moatherpro.com/privacy" style="color:#64748b;text-decoration:none;margin:0 12px" data-i18n="footer.privacy">سياسة الخصوصية</a>
     <a href="https://moatherpro.com/refund" style="color:#64748b;text-decoration:none;margin:0 12px" data-i18n="footer.refund">سياسة الاسترداد</a>
+    <a href="/terms" style="color:#64748b;text-decoration:none;margin:0 12px" data-i18n="footer.terms">الشروط والأحكام</a>
     <span style="margin:0 12px" data-i18n="footer.copy">© 2025 مؤثر برو</span>
   </div>
 </div>

@@ -179,6 +179,13 @@ body::before{
   cursor:pointer;text-decoration:none;display:inline-block;margin-top:8px;transition:.2s;
 }
 .btn-go:hover{opacity:.88}
+.btn-manage{
+  width:100%;background:var(--s2);color:var(--text);border:1px solid var(--accent);border-radius:11px;
+  padding:13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;
+}
+.btn-manage:hover{opacity:.85}
+.btn-manage:disabled{opacity:.5;cursor:wait}
+.manage-note{font-size:12px;color:var(--muted2);margin-top:8px;line-height:1.7}
 /* ── pending notice ── */
 .pending-notice{
   background:rgba(237,137,54,.07);border:1px solid rgba(237,137,54,.2);
@@ -252,8 +259,14 @@ body::before{
       <!-- upgrade CTA (free / trial users) -->
       <div class="cta-section" id="ctaSection" style="display:none;padding-top:20px">
         <a class="btn-upgrade" id="upgradeBtn" href="#" onclick="openUpgrade(event)" id="upgradeBtn">
-          <span id="upgradeLabel">اشترك في مؤثر برو Pro — 39 ريال/شهر</span>
+          <span id="upgradeLabel">اشترك في مؤثر برو — 149 ريال/سنة</span>
         </a>
+      </div>
+
+      <!-- manage subscription (paid users) -->
+      <div class="cta-section" id="manageSection" style="display:none;padding-top:20px;text-align:center">
+        <button class="btn-manage" id="manageBtn" onclick="openPortal()"></button>
+        <div class="manage-note" id="manageNote" role="status"></div>
       </div>
 
       <!-- footer -->
@@ -302,15 +315,18 @@ const i18n = {
     notLoggedDesc: 'هذه الصفحة متاحة للمستخدمين المسجلين فقط.',
     notLoggedBtn: 'سجّل الدخول',
     planFree: '⬜ الخطة المجانية', planTrial: '⏳ تجربة Pro مجانية',
-    planPro: '✨ Pro نشط', planAdmin: '⚙️ مشرف', planPending: '⏸ في انتظار التفعيل',
+    planPro: '✨ Pro نشط', planAdmin: '⚙️ مشرف', planPending: '⏸ في انتظار التفعيل', planCredits: '⚡ كريدت',
     rowPlan: 'الخطة الحالية', rowEmail: 'البريد الإلكتروني',
     rowActivated: 'تاريخ التفعيل', rowExpiry: 'تاريخ الانتهاء',
     rowSince: 'عضو منذ',
     trialLabel: 'ساعة متبقية', trialTitle: 'ينتهي اشتراكك التجريبي',
     pendingTitle: 'في انتظار التفعيل',
     pendingDesc: 'تم استلام طلبك. سيتم تفعيل اشتراكك قريباً وستصلك رسالة على بريدك الإلكتروني.',
-    upgradeLabel: 'اشترك في مؤثر برو Pro — 39 ريال/شهر',
-    permanent: 'دائم',
+    upgradeLabel: 'اشترك في مؤثر برو — 149 ريال/سنة',
+    permanent: 'دائم', rowPeriodEnd: 'نهاية الفترة الحالية',
+    manage: 'إدارة الاشتراك والفواتير', manageNote: 'إلغاء التجديد، تغيير البطاقة، وتنزيل الفواتير',
+    manageNone: 'لا توجد عمليات شراء مرتبطة بحسابك.',
+    manageError: 'تعذّر فتح صفحة إدارة الاشتراك. حاول مرة أخرى أو راسلنا على support@moatherpro.com',
   },
   en: {
     back: 'App', logo: 'Moather Pro ⭐', logout: 'Sign Out',
@@ -319,15 +335,18 @@ const i18n = {
     notLoggedDesc: 'This page is for registered users only. Please sign in to access your dashboard.',
     notLoggedBtn: 'Sign In',
     planFree: '⬜ Free Plan', planTrial: '⏳ Free Pro Trial',
-    planPro: '✨ Pro Active', planAdmin: '⚙️ Admin', planPending: '⏸ Pending Activation',
+    planPro: '✨ Pro Active', planAdmin: '⚙️ Admin', planPending: '⏸ Pending Activation', planCredits: '⚡ Credits',
     rowPlan: 'Current Plan', rowEmail: 'Email',
     rowActivated: 'Activation Date', rowExpiry: 'Expiry Date',
     rowSince: 'Member Since',
     trialLabel: 'hours remaining', trialTitle: 'Your trial is ending soon',
     pendingTitle: 'Pending Activation',
     pendingDesc: 'Your request has been received. Your subscription will be activated soon and you will receive a confirmation email.',
-    upgradeLabel: 'Subscribe to Moather Pro — 39 SAR/month',
-    permanent: 'Permanent',
+    upgradeLabel: 'Subscribe to Moather Pro — 149 SAR/year',
+    permanent: 'Permanent', rowPeriodEnd: 'Current Period Ends',
+    manage: 'Manage Subscription & Invoices', manageNote: 'Cancel renewal, change card, download invoices',
+    manageNone: 'There are no purchases linked to your account.',
+    manageError: 'Could not open subscription management. Try again or email support@moatherpro.com',
   }
 }
 const t = key => (i18n[lang] || i18n.ar)[key] || key
@@ -379,8 +398,10 @@ function renderDashboard(user, sub) {
   document.getElementById('userEmail').textContent = user.email || '—'
 
   const plan = sub?.plan || 'free'
-  const isTrial = plan === 'pro' && !!sub?.expires_at
-  const isPro   = plan === 'pro' && !sub?.expires_at
+  // A trial lasts a day or two; the yearly plan also has an expiry date.
+  const isTrial = plan === 'pro' && !!sub?.expires_at &&
+    new Date(sub.expires_at) - new Date(sub.activated_at || Date.now()) < 3 * 86_400_000
+  const isPro   = plan === 'pro' && !isTrial
   const isAdmin = plan === 'admin'
   const isPending = plan === 'pending'
 
@@ -392,8 +413,9 @@ function renderDashboard(user, sub) {
     pro:     { cls: 'plan-pro',     label: t('planPro') },
     admin:   { cls: 'plan-admin',   label: t('planAdmin') },
     pending: { cls: 'plan-pending', label: t('planPending') },
+    credits: { cls: 'plan-trial',   label: t('planCredits') },
   }
-  const cfg = planConfigs[isPending ? 'pending' : isTrial ? 'trial' : isPro ? 'pro' : isAdmin ? 'admin' : 'free']
+  const cfg = planConfigs[isPending ? 'pending' : isTrial ? 'trial' : isPro ? 'pro' : isAdmin ? 'admin' : plan === 'credits' ? 'credits' : 'free']
   badge.className = `plan-badge ${cfg.cls}`
   badge.textContent = cfg.label
 
@@ -423,7 +445,7 @@ function renderDashboard(user, sub) {
     rows.push({ label: t('rowActivated'), value: esc(formatDate(sub.activated_at)) })
   }
   if (sub?.expires_at) {
-    rows.push({ label: t('rowExpiry'), value: esc(formatDate(sub.expires_at)) })
+    rows.push({ label: t(isPro ? 'rowPeriodEnd' : 'rowExpiry'), value: esc(formatDate(sub.expires_at)) })
   }
   if (!sub?.expires_at && (isPro || isAdmin)) {
     rows.push({ label: t('rowExpiry'), value: t('permanent') })
@@ -441,11 +463,40 @@ function renderDashboard(user, sub) {
     </div>`
   ).join('')
 
+  // Every paid plan sees it: lifetime and credit buyers may still have a yearly
+  // subscription running, and a failed renewal (short grace period, so it looks
+  // like a trial here) is fixed by changing the card there.
+  if (plan === 'pro' || plan === 'credits') {
+    document.getElementById('manageBtn').textContent = t('manage')
+    document.getElementById('manageNote').textContent = t('manageNote')
+    document.getElementById('manageSection').style.display = 'block'
+  }
+
   // Upgrade CTA (free and trial users)
   if (plan === 'free' || isTrial) {
     document.getElementById('upgradeLabel').textContent = t('upgradeLabel')
     document.getElementById('ctaSection').style.display = 'block'
   }
+}
+
+// Opens Dodo's customer portal: cancel renewal, change card, invoices
+async function openPortal() {
+  const btn = document.getElementById('manageBtn')
+  const note = document.getElementById('manageNote')
+  btn.disabled = true
+  try {
+    const { data: { session } } = await supa.auth.getSession()
+    const res = await fetch('/api/portal', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + (session?.access_token || '') },
+    })
+    const body = await res.json().catch(() => ({}))
+    if (body.url) { window.location.href = body.url; return }
+    note.textContent = t(res.status === 404 ? 'manageNone' : 'manageError')
+  } catch {
+    note.textContent = t('manageError')
+  }
+  btn.disabled = false
 }
 
 // The checkout lives in the main page's upgrade popup
