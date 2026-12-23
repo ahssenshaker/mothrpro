@@ -302,7 +302,6 @@ const i18n = {
     notLoggedDesc: 'هذه الصفحة متاحة للمستخدمين المسجلين فقط.',
     notLoggedBtn: 'سجّل الدخول',
     planFree: '⬜ الخطة المجانية', planTrial: '⏳ تجربة Pro مجانية',
-    checkoutError: 'تعذّر فتح صفحة الدفع، حاول مرة أخرى',
     planPro: '✨ Pro نشط', planAdmin: '⚙️ مشرف', planPending: '⏸ في انتظار التفعيل',
     rowPlan: 'الخطة الحالية', rowEmail: 'البريد الإلكتروني',
     rowActivated: 'تاريخ التفعيل', rowExpiry: 'تاريخ الانتهاء',
@@ -320,7 +319,6 @@ const i18n = {
     notLoggedDesc: 'This page is for registered users only. Please sign in to access your dashboard.',
     notLoggedBtn: 'Sign In',
     planFree: '⬜ Free Plan', planTrial: '⏳ Free Pro Trial',
-    checkoutError: 'Could not open the payment page. Please try again.',
     planPro: '✨ Pro Active', planAdmin: '⚙️ Admin', planPending: '⏸ Pending Activation',
     rowPlan: 'Current Plan', rowEmail: 'Email',
     rowActivated: 'Activation Date', rowExpiry: 'Expiry Date',
@@ -450,28 +448,10 @@ function renderDashboard(user, sub) {
   }
 }
 
-async function openUpgrade(e) {
+// The checkout lives in the main page's upgrade popup
+function openUpgrade(e) {
   e.preventDefault()
-  const btn = document.getElementById('upgradeBtn')
-  if (btn.dataset.busy) return
-  btn.dataset.busy = '1'
-  try {
-    const { data: { session } } = await supa.auth.getSession()
-    const res = await fetch('/api/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
-      body: JSON.stringify({ plan: 'annual', lang: localStorage.getItem('lang') || 'ar' }),
-    })
-    const body = await res.json().catch(() => ({}))
-    if (!res.ok || !body.checkout_url) throw new Error(body.error || 'checkout failed')
-    sessionStorage.removeItem('checkout_prev')
-    window.location.href = body.checkout_url
-  } catch (err) {
-    console.error('[checkout]', err)
-    alert(t('checkoutError'))
-  } finally {
-    delete btn.dataset.busy
-  }
+  window.location.href = '/?checkout=annual'
 }
 
 // ── Auth & data load ───────────────────────────────────────────────────────
