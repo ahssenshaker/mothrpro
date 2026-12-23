@@ -43,6 +43,7 @@
   }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/dodopayments-checkout@2.3.0/dist/index.js" defer></script>
 <style>
 /* AUTH SCREEN */
 .auth-screen{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
@@ -89,6 +90,17 @@
 .user-bar-plan{cursor:pointer}
 .user-bar-plan:hover{opacity:.8}
 
+#dodoCheckout{width:100%}
+.co-head{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.co-plan{font-size:16px;font-weight:800;color:var(--text)}
+.co-note{font-size:11px;color:var(--muted2);margin-top:2px}
+.co-total{font-size:20px;font-weight:800;color:var(--accent);white-space:nowrap}
+.co-error{display:none;background:rgba(252,129,129,.1);border:1px solid var(--red);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.co-loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0;color:var(--muted2);font-size:13px}
+.co-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px}
+.co-foot button,.co-foot a{background:none;border:none;color:var(--muted2);font-family:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:8px 0}
+.co-check{width:80px;height:80px;margin:8px auto 18px;border-radius:50%;background:rgba(16,185,129,.12);border:2px solid rgba(16,185,129,.3);display:flex;align-items:center;justify-content:center;font-size:36px;animation:popIn .5s ease}
+.co-status{font-size:14px;color:var(--muted2);line-height:1.7;margin:10px 0 20px}
 @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
 /* UPGRADE MODAL */
 .upgrade-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
@@ -614,6 +626,13 @@ padding:7px 10px;
 .plan-card-btn{width:100%;background:var(--s3);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
 .plan-card.featured .plan-card-btn{background:linear-gradient(135deg,var(--accent),var(--gold));color:var(--bg);border:none}
 .plan-card-btn:hover{opacity:.85}
+.plan-card-btn.co-start{padding:14px;font-size:15px;background:linear-gradient(135deg,var(--accent),var(--gold));color:#07090f;border:none}
+@media(max-width:700px){
+  .upgrade-modal{padding:14px}
+  .upgrade-box-wrap{margin:auto}
+  .upgrade-box{max-height:calc(100dvh - 28px)}
+  .upgrade-x{top:-10px;left:-10px}
+}
 /* Credits badge in user bar */
 .user-credits-badge{background:rgba(246,199,77,.12);color:var(--gold);border:1px solid rgba(246,199,77,.3);border-radius:8px;padding:3px 10px;font-weight:700;font-size:11px;cursor:pointer}
 /* Unlock banner inside modal */
@@ -770,9 +789,33 @@ padding:7px 10px;
     </div>
     <div style="font-size:11px;color:var(--muted2);margin-bottom:8px;line-height:1.8">
       بعد الدفع سيُفعَّل حسابك تلقائياً خلال دقيقة ✓<br>
-      يدعم Visa / Mastercard / Apple Pay
+      يدعم Visa / Mastercard
     </div>
     <button class="upgrade-close" onclick="closeUpgrade()">إغلاق</button>
+  </div>
+  <!-- CHECKOUT VIEW: Dodo Payments inline checkout is mounted in #dodoCheckout -->
+  <div class="upgrade-box" id="checkoutView" style="display:none">
+    <div class="co-head">
+      <div>
+        <div class="co-plan" id="coPlan"></div>
+        <div class="co-note" id="coNote"></div>
+      </div>
+      <div class="co-total" id="coTotal"></div>
+    </div>
+    <div class="co-error" id="coError" role="alert"></div>
+    <div class="co-loader" id="coLoader"><div class="spinner"></div><div data-i18n="upgrade.loading">جارٍ تحميل صفحة الدفع...</div></div>
+    <div id="dodoCheckout"></div>
+    <div class="co-foot">
+      <button type="button" onclick="backToPlans()" data-i18n="checkout.back">تغيير الخطة</button>
+      <a href="/refund" target="_blank" rel="noopener" data-i18n="footer.refund">سياسة الاسترداد</a>
+    </div>
+  </div>
+  <!-- THANK YOU VIEW -->
+  <div class="upgrade-box" id="checkoutThanks" style="display:none">
+    <div class="co-check">✅</div>
+    <div class="upgrade-title" data-i18n="checkout.thanks_title">تم الدفع بنجاح! 🎉</div>
+    <div class="co-status" id="coStatus" role="status"></div>
+    <button type="button" class="plan-card-btn co-start" onclick="location.reload()" data-i18n="checkout.start">🚀 ابدأ الاستخدام الآن</button>
   </div>
   </div>
 </div>
@@ -1031,6 +1074,16 @@ const TRANSLATIONS = {
     'upgrade.close': 'إغلاق',
     'upgrade.loading': 'جارٍ تحميل صفحة الدفع...',
     'upgrade.error': 'تعذّر فتح صفحة الدفع، حاول مرة أخرى أو تواصل معنا',
+    'checkout.back': '→ تغيير الخطة',
+    'checkout.failed': 'لم تكتمل عملية الدفع. حاول مرة أخرى أو استخدم بطاقة مختلفة.',
+    'checkout.thanks_title': 'تم الدفع بنجاح! 🎉',
+    'checkout.activating': '⏳ جارٍ تفعيل حسابك...',
+    'checkout.activated': '✅ تم تفعيل حسابك بنجاح!',
+    'checkout.slow': 'استلمنا دفعتك وسيُفعَّل حسابك قريباً. إذا تأخر التفعيل أكثر من 5 دقائق تواصل معنا.',
+    'checkout.start': '🚀 ابدأ الاستخدام الآن',
+    'checkout.plan.credits': '⚡ كريدت', 'checkout.note.credits': '10 مؤثرين — دفعة واحدة',
+    'checkout.plan.annual': '📅 برو', 'checkout.note.annual': 'اشتراك سنوي يتجدد تلقائياً كل سنة',
+    'checkout.plan.lifetime': '♾️ برو بلس', 'checkout.note.lifetime': 'وصول كامل للأبد — دفعة واحدة',
     'loading.text': 'جاري تحميل بيانات المؤثرين...',
     'header.sub': 'دليل المؤثرين الموثّق · أسعار وروابط مباشرة',
     'stat.all': 'الكل',
@@ -1116,7 +1169,7 @@ const TRANSLATIONS = {
     'currency': 'ر.س',
     'badge.new': '✨ جديد',
     'upgrade.first150': '⚡ أنت ضمن أول ١٥٠ مشترك — ادفع مرة واحدة واستمتع بالوصول الكامل.<br>بعد اكتمال الـ ١٥٠ سيتحوّل السعر إلى اشتراك سنوي.',
-    'upgrade.payment_note': 'بعد الدفع سيُفعَّل حسابك تلقائياً خلال دقيقة ✓<br>يدعم Visa / Mastercard / Apple Pay',
+    'upgrade.payment_note': 'بعد الدفع سيُفعَّل حسابك تلقائياً خلال دقيقة ✓<br>يدعم Visa / Mastercard',
     'admin.title': 'لوحة إدارة المؤثرين',
     'admin.sub': 'أضف، عدّل، احذف، ارفع الصور والكفر، أو استورد قائمة من المؤثرين.',
     'admin.btn.new': '＋ مؤثر جديد',
@@ -1221,6 +1274,16 @@ const TRANSLATIONS = {
     'upgrade.close': 'Close',
     'upgrade.loading': 'Loading payment page...',
     'upgrade.error': 'Could not open the payment page. Please try again or contact us.',
+    'checkout.back': '← Change plan',
+    'checkout.failed': 'The payment was not completed. Try again or use a different card.',
+    'checkout.thanks_title': 'Payment Successful! 🎉',
+    'checkout.activating': '⏳ Activating your account...',
+    'checkout.activated': '✅ Your account is now active!',
+    'checkout.slow': 'We received your payment and your account will be activated shortly. If it takes more than 5 minutes, contact us.',
+    'checkout.start': '🚀 Get Started',
+    'checkout.plan.credits': '⚡ Credits', 'checkout.note.credits': '10 influencers — one-time payment',
+    'checkout.plan.annual': '📅 Pro', 'checkout.note.annual': 'Yearly subscription, renews automatically every year',
+    'checkout.plan.lifetime': '♾️ Pro Plus', 'checkout.note.lifetime': 'Lifetime full access — one-time payment',
     'loading.text': 'Loading influencer data...',
     'header.sub': 'Verified Influencer Directory · Prices & Direct Links',
     'stat.all': 'All',
@@ -1306,7 +1369,7 @@ const TRANSLATIONS = {
     'currency': 'SAR',
     'badge.new': '✨ New',
     'upgrade.first150': '⚡ You\'re among the first 150 subscribers — pay once and get full access.<br>After the 150 spots are filled, pricing will switch to an annual subscription.',
-    'upgrade.payment_note': 'Your account activates automatically within 1 minute after payment ✓<br>Supports Visa / Mastercard / Apple Pay',
+    'upgrade.payment_note': 'Your account activates automatically within 1 minute after payment ✓<br>Supports Visa / Mastercard',
     'admin.title': 'Influencer Management Panel',
     'admin.sub': 'Add, edit, delete, upload photos & covers, or import influencers from Excel.',
     'admin.btn.new': '＋ New Influencer',
@@ -1660,7 +1723,13 @@ async function showDashboard() {
   // Apply role-based UI restrictions immediately — before the slow data fetch
   // so non-admin users never briefly see the admin panel button
   applyProRestrictions();
-  // Popup is now triggered on influencer card click, not on page load
+  // Popup is now triggered on influencer card click, not on page load —
+  // except when the dashboard's upgrade button sent the user here to pay.
+  const wantedPlan = new URLSearchParams(location.search).get('checkout');
+  if (CHECKOUT_PRICES[wantedPlan]) {
+    history.replaceState(null, '', location.pathname);
+    startCheckout(null, wantedPlan);
+  }
 
   // Fetch influencer data from secure API
   await loadInfluencerData();
@@ -1872,44 +1941,178 @@ function closeMyPlan() {
   document.getElementById('myPlanOverlay').classList.remove('open');
 }
 
-// Opens the Dodo Payments hosted checkout. The session is created server-side
-// (/api/checkout) so the payment is tied to the signed-in account.
-let _checkoutBusy = false;
+// Dodo Payments inline checkout, mounted inside the upgrade popup. The session
+// is created server-side (/api/checkout) so the payment is tied to the
+// signed-in account, and the plan is only ever activated by the webhook.
+const CHECKOUT_PRICES = { credits: 49, annual: 149, lifetime: 349 };
+let _checkoutRun = 0; // bumped on every open/close so late callbacks are ignored
+let _checkoutPoll = null;
+
+function showUpgradeView(id) {
+  document.querySelectorAll('#upgradeModal .upgrade-box').forEach(el => {
+    el.style.display = (el.id || 'plans') === id ? '' : 'none';
+  });
+}
+
+function stopCheckout() {
+  _checkoutRun++;
+  clearInterval(_checkoutPoll);
+  const sdk = window.DodoPaymentsCheckout?.DodoPayments;
+  try { if (sdk?.Checkout.isOpen()) sdk.Checkout.close(); } catch (e) {}
+}
+
+function showCheckoutError(msg) {
+  const el = document.getElementById('coError');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+  if (msg) document.getElementById('checkoutView').scrollTop = 0;
+}
+
 async function startCheckout(e, plan) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
-  if (_checkoutBusy) return;
-  _checkoutBusy = true;
-  const btn = e?.currentTarget;
-  const btnText = btn?.textContent;
-  if (btn) { btn.disabled = true; btn.textContent = t('upgrade.loading'); }
-  const priceMap = { credits: 49, annual: 149, lifetime: 349 };
-  gtag('event','begin_checkout',{event_category:'subscription',event_label:plan,value:priceMap[plan]});
+  stopCheckout();
+  const run = _checkoutRun;
+  document.getElementById('upgradeModal').classList.add('open');
+  document.getElementById('coPlan').textContent = t('checkout.plan.' + plan);
+  document.getElementById('coNote').textContent = t('checkout.note.' + plan);
+  document.getElementById('coTotal').innerHTML = CHECKOUT_PRICES[plan] + ' <svg class="sar" aria-label="SAR"><use href="#sar"/></svg>';
+  document.getElementById('coLoader').style.display = '';
+  showCheckoutError('');
+  showUpgradeView('checkoutView');
+  gtag('event','begin_checkout',{event_category:'subscription',event_label:plan,value:CHECKOUT_PRICES[plan]});
   try {
     const { data: { session } } = await supa.auth.getSession();
     const res = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session?.access_token || '') },
-      body: JSON.stringify({ plan, lang: currentLang })
+      body: JSON.stringify({ plan, lang: currentLang, theme: document.documentElement.dataset.theme })
     });
     const body = await res.json().catch(() => ({}));
+    if (run !== _checkoutRun) return; // popup closed meanwhile
     if (!res.ok || !body.checkout_url) throw new Error(body.error || 'checkout failed');
-    // /thankyou compares against this to tell when the purchase has landed
-    sessionStorage.setItem('checkout_prev', JSON.stringify({
+    const prev = {
       plan: _subscriberData?.plan || 'free',
       credits: _subscriberData?.credits_remaining || 0,
       expires: _subscriberData?.expires_at || null
-    }));
-    window.location.href = body.checkout_url;
+    };
+    // Some banks verify the card (3-D Secure) on their own page and come back
+    // to /thankyou, which compares against this snapshot.
+    sessionStorage.setItem('checkout_prev', JSON.stringify(prev));
+
+    const sdk = window.DodoPaymentsCheckout?.DodoPayments;
+    if (!sdk) { window.location.href = body.checkout_url; return; } // SDK blocked: hosted page
+    sdk.Initialize({
+      mode: new URL(body.checkout_url).hostname.startsWith('test.') ? 'test' : 'live',
+      displayType: 'inline',
+      onEvent: ev => { if (run === _checkoutRun) onCheckoutEvent(ev); }
+    });
+    sdk.Checkout.open({
+      checkoutUrl: body.checkout_url,
+      elementId: 'dodoCheckout',
+      options: { manualRedirect: true, showTimer: false }
+    });
+    // Watch the account while the form is open, so a paid customer always gets
+    // the thank-you view even if a browser event is missed.
+    pollActivation(prev, run);
   } catch (err) {
+    if (run !== _checkoutRun) return;
     console.error('[checkout]', err);
-    alert(t('upgrade.error'));
-  } finally {
-    _checkoutBusy = false;
-    if (btn) { btn.disabled = false; btn.textContent = btnText; }
+    document.getElementById('coLoader').style.display = 'none';
+    showCheckoutError(t('upgrade.error'));
   }
 }
+
+function onCheckoutEvent(ev) {
+  const msg = ev.data?.message;
+  const fields = msg && typeof msg === 'object' ? msg : {};
+  switch (ev.event_type) {
+    case 'checkout.opened':
+    case 'checkout.form_ready':
+      document.getElementById('coLoader').style.display = 'none';
+      break;
+    case 'checkout.breakdown': {
+      // The exact amount the card will be charged, including any tax
+      const total = fields.finalTotal ?? fields.total;
+      const cur = fields.finalTotalCurrency ?? fields.currency;
+      if (total == null || !cur) break;
+      const amount = (total / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      document.getElementById('coTotal').innerHTML = cur === 'SAR'
+        ? amount + ' <svg class="sar" aria-label="SAR"><use href="#sar"/></svg>'
+        : amount + ' ' + String(cur).replace(/[^A-Z]/g, '');
+      break;
+    }
+    case 'checkout.pay_button_clicked':
+      showCheckoutError('');
+      break;
+    case 'checkout.status':
+      handleCheckoutStatus(fields.status ?? msg);
+      break;
+    case 'checkout.redirect_requested': {
+      const link = [msg, ...Object.values(fields)].find(v => typeof v === 'string' && /^https:\/\//.test(v));
+      if (!link) break;
+      const url = new URL(link);
+      // Our own return_url: stay in the popup. Anything else is a bank page.
+      if (url.pathname === '/thankyou') handleCheckoutStatus(url.searchParams.get('status'));
+      else window.location.href = link;
+      break;
+    }
+    case 'checkout.link_expired':
+      showCheckoutError(t('upgrade.error'));
+      break;
+    case 'checkout.error':
+      // Also fires for a wallet button that is unavailable on this device, so
+      // it is not shown: the form reports its own payment errors.
+      console.error('[checkout]', msg);
+      break;
+  }
+}
+
+function handleCheckoutStatus(status) {
+  if (['failed', 'cancelled'].includes(status)) showCheckoutError(t('checkout.failed'));
+  else if (['succeeded', 'active', 'processing'].includes(status)) showCheckoutThanks();
+}
+
+function showCheckoutThanks() {
+  const view = document.getElementById('checkoutThanks');
+  if (view.style.display !== 'none') return;
+  document.getElementById('coStatus').textContent = t('checkout.activating');
+  showUpgradeView('checkoutThanks');
+}
+
+function pollActivation(prev, run) {
+  let thanksChecks = 0;
+  clearInterval(_checkoutPoll);
+  _checkoutPoll = setInterval(async () => {
+    const { data } = await supa.from('subscribers')
+      .select('plan, credits_remaining, expires_at').eq('email', currentUser.email).single();
+    if (run !== _checkoutRun) return;
+    const activated = data && ['pro', 'credits'].includes(data.plan) && (
+      data.plan !== prev.plan ||
+      (data.credits_remaining || 0) > prev.credits ||
+      (data.expires_at || null) !== prev.expires
+    );
+    if (activated) {
+      clearInterval(_checkoutPoll);
+      showCheckoutThanks();
+      document.getElementById('coStatus').textContent = t('checkout.activated');
+      setTimeout(() => location.reload(), 2500);
+    } else if (document.getElementById('checkoutThanks').style.display !== 'none' && ++thanksChecks === 20) {
+      document.getElementById('coStatus').textContent = t('checkout.slow');
+    }
+  }, 3000);
+}
+
+function backToPlans() {
+  stopCheckout();
+  showUpgradeView('plans');
+}
+
 function closeUpgrade() {
+  stopCheckout();
+  // After a purchase, reload so the page shows the new plan
+  if (document.getElementById('checkoutThanks').style.display !== 'none') { location.reload(); return; }
   document.getElementById('upgradeModal').classList.remove('open');
+  showUpgradeView('plans');
 }
 
 // ═══════════════════════════════════════════

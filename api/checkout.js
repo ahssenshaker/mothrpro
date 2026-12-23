@@ -6,8 +6,29 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_KEY
 )
 
+// The site's own palette (index.html :root), so the form embedded in the
+// upgrade popup looks like part of the page.
+const CHECKOUT_THEME = {
+  radius: '10px',
+  dark: {
+    bg_primary: '#0e1422', bg_secondary: '#131c2e',
+    border_primary: '#26324a', border_secondary: '#1c2740',
+    text_primary: '#e2e8f0', text_secondary: '#94a3b8', text_placeholder: '#64748b',
+    button_primary: '#63b3ed', button_primary_hover: '#4299e1', button_text_primary: '#07090f',
+    input_focus_border: '#63b3ed',
+  },
+  light: {
+    bg_primary: '#ffffff', bg_secondary: '#f1f5f9',
+    border_primary: '#d5dde7', border_secondary: '#e2e8f0',
+    text_primary: '#1e293b', text_secondary: '#64748b', text_placeholder: '#94a3b8',
+    button_primary: '#2563eb', button_primary_hover: '#1d4ed8', button_text_primary: '#ffffff',
+    input_focus_border: '#2563eb',
+  },
+}
+
 // Creates a Dodo Payments checkout session for the signed-in user and returns
-// its hosted URL. Body: { plan: 'credits'|'annual'|'lifetime', lang?: 'ar'|'en', platform?: 'app' }
+// its hosted URL. Body: { plan: 'credits'|'annual'|'lifetime', lang?: 'ar'|'en',
+//         theme?: 'dark'|'light', platform?: 'app' }
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).end()
@@ -21,7 +42,7 @@ export default async function handler(req, res) {
   const email = user.email?.toLowerCase().trim()
   if (!email) return res.status(400).json({ error: 'No email' })
 
-  const { plan, lang, platform } = req.body || {}
+  const { plan, lang, theme, platform } = req.body || {}
   if (!PLAN_IDS.includes(plan)) return res.status(400).json({ error: 'Invalid plan' })
 
   const apiKey = process.env.DODO_PAYMENTS_API_KEY
@@ -50,10 +71,17 @@ export default async function handler(req, res) {
         metadata: { user_id: user.id, account_email: email, plan },
         // In the app, this deep link is what closes the in-app browser.
         return_url: isApp ? 'moatherpro://payment-success' : `${origin}/thankyou`,
-        ...(isApp ? {} : { cancel_url: `${origin}/` }),
-        customization: { force_language: lang === 'en' ? 'en' : 'ar' },
+        // Country is prefilled; this drops the street/city fields.
+        minimal_address: true,
+        customization: {
+          force_language: lang === 'en' ? 'en' : 'ar',
+          theme: theme === 'light' ? 'light' : 'dark',
+          theme_config: CHECKOUT_THEME,
+        },
         feature_flags: {
+          single_page: true,
           redirect_immediately: true,
+          allow_phone_number_collection: false,
           // Keeps the payment's email equal to the account's email.
           allow_customer_editing_email: false,
         },
