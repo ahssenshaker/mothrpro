@@ -2015,8 +2015,12 @@ async function startCheckout(e, plan) {
       displayType: 'inline',
       onEvent: ev => { if (run === _checkoutRun) onCheckoutEvent(ev); }
     });
+    // The form can miss the session's theme and fall back to the device's, which
+    // puts dark text on the dark popup. The theme in the URL always wins.
+    const checkoutUrl = new URL(body.checkout_url);
+    checkoutUrl.searchParams.set('theme', document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
     sdk.Checkout.open({
-      checkoutUrl: body.checkout_url,
+      checkoutUrl: checkoutUrl.href,
       elementId: 'dodoCheckout',
       options: { manualRedirect: true, showTimer: false }
     });
