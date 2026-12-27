@@ -172,101 +172,24 @@
   /* ═══ DEMO CARDS ═══ */
   .demo-section { padding: 80px 24px; background: linear-gradient(180deg, var(--black) 0%, var(--deep) 100%); }
   .demo-section-inner { max-width: 1100px; margin: 0 auto; }
-  .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 48px; }
-
-  .demo-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 20px; position: relative; overflow: hidden;
-  }
-  .demo-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .demo-avatar {
-    width: 48px; height: 48px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), var(--gold));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; flex-shrink: 0;
-  }
-  .demo-name { font-size: 15px; font-weight: 700; }
-  .demo-spec { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .demo-platforms { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-  .demo-plat { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--muted); }
-  .demo-followers { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-  .demo-followers strong { color: var(--accent2); }
-
-  .lock-overlay {
-    position: absolute; inset: 0; background: rgba(7,9,15,0.88);
-    backdrop-filter: blur(6px); border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; padding: 20px; text-align: center;
-  }
-  .lock-overlay .lock-icon { font-size: 28px; }
-  .lock-overlay .lock-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-  /* ═══ SAMPLE CARD (full data) ═══ */
-  .sample-card {
-    background: var(--card); border: 2px solid var(--accent2);
-    border-radius: 20px; padding: 28px; margin-top: 48px;
-    box-shadow: 0 0 40px rgba(59,130,246,0.12);
-  }
-  .sample-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(59,130,246,0.15); color: var(--accent2);
-    border: 1px solid rgba(59,130,246,0.35);
-    border-radius: 100px; padding: 4px 14px; font-size: 11px; font-weight: 700;
-    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px;
-  }
-  .sample-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-  .sample-avatar {
-    width: 56px; height: 56px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), var(--gold));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px; flex-shrink: 0;
-  }
+  /* ═══ FREE EXAMPLES ═══ */
+  .samples { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 40px; align-items: start; }
+  @media (max-width: 900px) { .samples { grid-template-columns: 1fr; } }
+  .sample-card { background: var(--card); border: 1px solid var(--border2); border-radius: 20px; padding: 22px; text-align: start; }
+  .sample-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .sample-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--border); flex-shrink: 0; }
   .sample-name { font-size: 18px; font-weight: 800; }
-  .sample-spec { font-size: 13px; color: var(--muted); margin-top: 3px; }
-  .sample-plats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
-  .sample-plat {
-    background: rgba(255,255,255,0.07); border-radius: 8px;
-    padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--muted);
-  }
-  .sample-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
-  .sample-stat {
-    background: rgba(255,255,255,0.04); border-radius: 12px;
-    padding: 14px 10px; text-align: center;
-  }
-  .sample-stat-val { font-size: 20px; font-weight: 800; color: #fff; }
-  .sample-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .sample-section-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted2); margin-bottom: 12px; }
-  .sample-prices { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 24px; }
-  .sample-price-row {
-    background: rgba(255,255,255,0.04); border-radius: 10px;
-    padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
-  }
-  .sample-price-plat { font-size: 12px; color: var(--muted); }
-  .sample-price-val { font-size: 15px; font-weight: 700; color: var(--gold); }
-  .sample-demo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
-  .sample-demo-block {
-    background: rgba(255,255,255,0.04); border-radius: 10px; padding: 14px;
-  }
-  .sample-demo-bar { height: 6px; border-radius: 100px; background: var(--border); margin: 8px 0 4px; overflow: hidden; }
-  .sample-demo-fill { height: 100%; border-radius: 100px; }
-  .sample-demo-lbl { font-size: 11px; color: var(--muted); }
-  .sample-ages { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .sample-age-chip {
-    background: rgba(255,255,255,0.06); border-radius: 6px;
-    padding: 3px 8px; font-size: 11px; font-weight: 600;
-  }
-  .sample-link {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3);
-    border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 600;
-    color: var(--accent2); text-decoration: none; margin-left: 6px; margin-bottom: 6px;
-  }
-  .sample-cta-note {
-    text-align: center; margin-top: 24px; padding-top: 20px;
-    border-top: 1px solid var(--border);
-    font-size: 13px; color: var(--muted);
-  }
-  .sample-cta-note strong { color: #fff; }
+  .sample-spec { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .sample-fact { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .sample-fact span { color: var(--muted); }
+  .sample-plat { margin-top: 18px; }
+  .sample-plat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .sample-link { font-size: 12px; font-weight: 600; color: var(--accent2); text-decoration: none; padding: 8px 0; }
+  .sample-price-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 5px 0; }
+  .sample-price-row span { color: var(--muted); }
+  .sample-price-row strong { color: var(--gold); white-space: nowrap; }
+  .samples-cta { text-align: center; margin-top: 32px; }
+  .samples-note { font-size: 13px; color: var(--muted); margin-top: 14px; }
 
   /* ═══ PLATFORMS ═══ */
   .plat-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 36px; }
@@ -392,12 +315,10 @@ ar:{
     {t:'بيانات موثّقة ومحدّثة',d:'كل مؤثر تم التحقق منه يدوياً — لا بيانات قديمة أو مجهولة المصدر.'},
     {t:'سريع وسهل الاستخدام',d:'واجهة عربية سلسة تعمل على جميع الأجهزة — لا تعقيد، لا تسجيل معقد.'},
   ],
-  demoEye:'نموذج حقيقي',demoH2:'هذا ما ستحصل عليه بعد الاشتراك',
-  demoSub:'ملف مؤثر كامل — نفس المعلومات التي تراها بعد الاشتراك مباشرة',
-  demoSpecs:['صانع محتوى قيمنق','فاشن — جمال','لاعب نادي الهلال'],
-  demoFollowers:'إجمالي المتابعين: ',demoTier:'التصنيف: ',demoTierVal:'⭐ ألفا',
-  demoPlats:['📺 يوتيوب','📸 انستقرام','📸 انستقرام','🎵 تيك توك','👻 سناب','📸 انستقرام','🐦 تويتر/X'],
-  lockText:'الأسعار وتفاصيل الجمهور<br>للمشتركين فقط',
+  demoEye:'3 أمثلة مجانية',demoH2:'شاهد الأسعار بنفسك قبل ما تسجّل',
+  demoSub:'ثلاثة مؤثرين من الدليل ببياناتهم كما يراها المشترك: الأسعار والجمهور وروابط الحسابات',
+  demoCta:'🚀 تصفّح بقية المؤثرين مجاناً',demoNote:'التصفح مجاني، والأسعار والتفاصيل لبقية المؤثرين تبدأ من 49 ريال. الأسعار تقديرية وقد تختلف عند التواصل.',
+  demoFollowers:'إجمالي المتابعين',demoAges:'أعمار الجمهور',demoRegions:'المناطق',demoOpen:'فتح الحساب ↗',demoCur:'ريال',
   platEye:'المنصات المدعومة',platH2:'6 منصات في دليل واحد',
   platSub:'أسعار وإحصاءات لكل منصة بشكل منفصل — لأن كل منصة لها جمهورها وأسعارها',
   plats:['📸 انستقرام','👻 سناب شات','🎵 تيك توك','📺 يوتيوب','🐦 تويتر / X','💬 واتساب'],
@@ -443,12 +364,10 @@ en:{
     {t:'Verified & Updated Data',d:'Every influencer is manually verified — no outdated or unknown-source data.'},
     {t:'Fast & Easy to Use',d:'A smooth interface that works on all devices — no complexity, no difficult sign-up.'},
   ],
-  demoEye:'Real Sample',demoH2:'This Is What You Get After Subscribing',
-  demoSub:'A complete influencer profile — the same data you see immediately after subscribing',
-  demoSpecs:['Gaming Content Creator','Fashion — Beauty','Al-Hilal Club Player'],
-  demoFollowers:'Total Followers: ',demoTier:'Tier: ',demoTierVal:'⭐ Alpha',
-  demoPlats:['📺 YouTube','📸 Instagram','📸 Instagram','🎵 TikTok','👻 Snap','📸 Instagram','🐦 Twitter/X'],
-  lockText:'Pricing & audience details<br>for subscribers only',
+  demoEye:'3 Free Examples',demoH2:'See the Prices Before You Sign Up',
+  demoSub:'Three influencers from the directory, shown as subscribers see them: prices, audience and account links',
+  demoCta:'🚀 Browse the Rest for Free',demoNote:'Browsing is free. Prices and details for the other influencers start at SAR 49. Prices are estimates and may differ when you make contact.',
+  demoFollowers:'Total followers',demoAges:'Audience ages',demoRegions:'Regions',demoOpen:'Open account ↗',demoCur:'SAR',
   platEye:'Supported Platforms',platH2:'6 Platforms in One Directory',
   platSub:'Separate pricing and analytics per platform — every platform has its own audience and rates',
   plats:['📸 Instagram','👻 Snapchat','🎵 TikTok','📺 YouTube','🐦 Twitter / X','💬 WhatsApp'],
@@ -496,14 +415,9 @@ function applyLangLD(l){
   var dEye=document.querySelector('.demo-section .section-eyebrow');if(dEye)dEye.textContent=t.demoEye;
   var dH2=document.querySelector('.demo-section h2');if(dH2)dH2.textContent=t.demoH2;
   var dSub=document.querySelector('.demo-section .section-sub');if(dSub)dSub.textContent=t.demoSub;
-  document.querySelectorAll('.demo-spec').forEach(function(el,i){if(t.demoSpecs[i])el.textContent=t.demoSpecs[i];});
-  var dfs=document.querySelectorAll('.demo-followers');
-  if(dfs[0])dfs[0].innerHTML=t.demoFollowers+'<strong>50.1M</strong>';
-  if(dfs[1])dfs[1].innerHTML=t.demoTier+'<strong style="color:var(--gold)">'+t.demoTierVal+'</strong>';
-  if(dfs[2])dfs[2].innerHTML=t.demoFollowers+'<strong>20.4M</strong>';
-  if(dfs[3])dfs[3].innerHTML=t.demoFollowers+'<strong>3.1M</strong>';
-  document.querySelectorAll('.demo-plat').forEach(function(el,i){if(t.demoPlats[i])el.textContent=t.demoPlats[i];});
-  document.querySelectorAll('.lock-text').forEach(function(el){el.innerHTML=t.lockText;});
+  document.getElementById('samplesCta').textContent=t.demoCta;
+  document.getElementById('samplesNote').textContent=t.demoNote;
+  renderSamples(l);
   var pEye=document.querySelector('#platforms .section-eyebrow');if(pEye)pEye.textContent=t.platEye;
   var pH2=document.querySelector('#platforms h2');if(pH2)pH2.textContent=t.platH2;
   var pSub=document.querySelector('#platforms .section-sub');if(pSub)pSub.textContent=t.platSub;
@@ -538,6 +452,37 @@ function applyLangLD(l){
   if(flns[2])flns[2].textContent=t.footerTerms;
   var btn=document.getElementById('landingLangBtn');if(btn)btn.textContent=l==='ar'?'EN':'ع';
 }
+// Same labels as the directory (index.html)
+var PRICE_EN={صورة:'Photo',فيديو:'Video',ستوري:'Story',ستورى:'Story',ريلز:'Reels','فيديو/ريلز':'Video/Reels',بوست:'Post',إعلان:'Ad',منشور:'Post',مقطع:'Clip',إعلان_مدفوع:'Paid Ad',محتوى:'Content',تاك_توك:'TikTok',شورت:'Short',لايف:'Live','تغطية مع حضور':'Hosted Coverage','تغطية بدون حضور':'Remote Coverage','إعلان مباشر':'Direct Ad','إعلان غير مباشر':'Indirect Ad','فيديو مباشر':'Direct Video','فيديو غير مباشر':'Indirect Video',تغريدة:'Tweet','إعادة تغريدة':'Retweet',تغطية:'Coverage'};
+Object.assign(PRICE_EN,{'رعاية':'Sponsorship','اقتباس تغريدة':'Quote Tweet','هاى لايت':'Highlight','فيديو مراجعة منتج/خدمة':'Product Review'});
+var PLAT_EN={'انستقرام':'Instagram','تويتر/X':'Twitter/X','سناب شات':'Snapchat','يوتيوب':'YouTube','تيك توك':'TikTok'};
+var SAMPLES=[];
+function renderSamples(l){
+  var t=LD[l],en=l==='en',box=document.getElementById('samples');
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function row(cls,k,v,tag){var r=el('div',cls);r.append(el('span','',k),el(tag,'',v));return r;}
+  document.getElementById('examples').style.display=SAMPLES.length?'':'none';
+  box.replaceChildren.apply(box,SAMPLES.map(function(d){
+    var card=el('div','sample-card'),head=el('div','sample-header'),img=el('img','sample-avatar'),who=el('div');
+    img.alt='';img.loading='lazy';img.onerror=function(){img.remove();};
+    img.src='/assets/influencers/'+d.id+'-avatar.jpg';
+    who.append(el('div','sample-name',en&&d.name_en||d.name),el('div','sample-spec',en&&d.specialization_en||d.specialization));
+    head.append(img,who);
+    card.append(head,row('sample-fact',t.demoFollowers,d.totalFormatted,'strong'));
+    if(d.ages.length)card.append(row('sample-fact',t.demoAges,d.ages.slice().sort().join(en?', ':'، '),'strong'));
+    var regs=en&&d.regions_en.length?d.regions_en:d.regions;
+    if(regs.length)card.append(row('sample-fact',t.demoRegions,regs.join(en?', ':'، '),'strong'));
+    Object.keys(d.platforms).forEach(function(n){
+      var p=d.platforms[n],sec=el('div','sample-plat'),h=el('div','sample-plat-head');
+      h.append(el('div','',(en&&PLAT_EN[n]||n)+(p.followers?' · '+p.followers:'')));
+      if(/^https?:\/\//i.test(p.url||'')){var a=el('a','sample-link',t.demoOpen);a.href=p.url;a.target='_blank';a.rel='noopener nofollow';h.append(a);}
+      sec.append(h);
+      Object.keys(p.prices).forEach(function(k){sec.append(row('sample-price-row',en&&PRICE_EN[k]||k,p.prices[k].toLocaleString('en-US')+' '+t.demoCur,'strong'));});
+      card.append(sec);
+    });
+    return card;
+  }));
+}
 function toggleLang(){
   var l=localStorage.getItem('lang')||'ar';
   var nl=l==='ar'?'en':'ar';
@@ -546,7 +491,13 @@ function toggleLang(){
   document.documentElement.dir=nl==='ar'?'rtl':'ltr';
   applyLangLD(nl);
 }
-(function(){applyLangLD(localStorage.getItem('lang')||'ar');})();
+// The sections below this script must exist first
+document.addEventListener('DOMContentLoaded',function(){
+  applyLangLD(localStorage.getItem('lang')||'ar');
+  fetch('/api/samples').then(function(r){return r.ok?r.json():{data:[]};}).then(function(b){
+    SAMPLES=b.data;renderSamples(localStorage.getItem('lang')||'ar');
+  }).catch(function(){});
+});
 </script>
 
 <!-- HERO -->
@@ -584,148 +535,16 @@ function toggleLang(){
     </div>
   </div>
 </section>
-<!-- DEMO PREVIEW -->
-<div class="demo-section">
+<!-- FREE EXAMPLES: filled from /api/samples, hidden if it has nothing to show -->
+<div class="demo-section" id="examples" style="display:none">
   <div class="demo-section-inner">
-    <div class="section-eyebrow" style="text-align:center">نموذج حقيقي</div>
-    <h2 class="section-title" style="text-align:center">هذا ما ستحصل عليه بعد الاشتراك</h2>
-    <p class="section-sub" style="text-align:center;margin:0 auto 24px">ملف مؤثر كامل — نفس المعلومات التي تراها بعد الاشتراك مباشرة</p>
-
-    <!-- SAMPLE FULL CARD -->
-    <div class="sample-card">
-      <div class="sample-badge">✦ نموذج كامل — بيانات حقيقية</div>
-
-      <div class="sample-header">
-        <div class="sample-avatar">🎮</div>
-        <div>
-          <div class="sample-name">أبو فلة</div>
-          <div class="sample-spec">صانع محتوى — قيمنق وترفيه</div>
-        </div>
-        <div style="margin-right:auto;text-align:left">
-          <span style="font-size:11px;color:var(--muted)">التصنيف</span><br>
-          <span style="font-size:15px;font-weight:800;color:var(--gold)">⭐ ألفا</span>
-        </div>
-      </div>
-
-      <div class="sample-plats">
-        <span class="sample-plat">📺 يوتيوب</span>
-        <span class="sample-plat">📸 انستقرام</span>
-        <span class="sample-plat">🎵 تيك توك</span>
-        <span class="sample-plat">🐦 تويتر/X</span>
-      </div>
-
-      <!-- Stats -->
-      <div class="sample-stats">
-        <div class="sample-stat">
-          <div class="sample-stat-val">50.1M</div>
-          <div class="sample-stat-lbl">إجمالي المتابعين</div>
-        </div>
-        <div class="sample-stat">
-          <div class="sample-stat-val" style="color:var(--green)">4.8%</div>
-          <div class="sample-stat-lbl">معدل التفاعل</div>
-        </div>
-        <div class="sample-stat">
-          <div class="sample-stat-val">12</div>
-          <div class="sample-stat-lbl">منشور / أسبوع</div>
-        </div>
-      </div>
-
-      <!-- Prices -->
-      <div class="sample-section-title">أسعار الإعلانات</div>
-      <div class="sample-prices">
-        <div class="sample-price-row">
-          <span class="sample-price-plat">📺 يوتيوب</span>
-          <span class="sample-price-val">$18,000 – $25,000</span>
-        </div>
-        <div class="sample-price-row">
-          <span class="sample-price-plat">📸 انستقرام</span>
-          <span class="sample-price-val">$8,000 – $12,000</span>
-        </div>
-        <div class="sample-price-row">
-          <span class="sample-price-plat">🎵 تيك توك</span>
-          <span class="sample-price-val">$6,000 – $9,000</span>
-        </div>
-        <div class="sample-price-row">
-          <span class="sample-price-plat">🐦 تويتر/X</span>
-          <span class="sample-price-val">$3,000 – $5,000</span>
-        </div>
-      </div>
-
-      <!-- Audience -->
-      <div class="sample-section-title">تفاصيل الجمهور</div>
-      <div class="sample-demo-row">
-        <div class="sample-demo-block">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">توزيع الجنس</div>
-          <div style="font-size:14px;font-weight:700">ذكور <span style="color:var(--accent2)">78%</span></div>
-          <div class="sample-demo-bar"><div class="sample-demo-fill" style="width:78%;background:var(--accent2)"></div></div>
-          <div style="font-size:14px;font-weight:700;margin-top:6px">إناث <span style="color:var(--gold)">22%</span></div>
-          <div class="sample-demo-bar"><div class="sample-demo-fill" style="width:22%;background:var(--gold)"></div></div>
-        </div>
-        <div class="sample-demo-block">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">الفئة العمرية</div>
-          <div class="sample-ages">
-            <span class="sample-age-chip" style="color:var(--accent2)">18-24 ← 38%</span>
-            <span class="sample-age-chip" style="color:var(--green)">25-34 ← 35%</span>
-            <span class="sample-age-chip">35-44 ← 18%</span>
-            <span class="sample-age-chip">+45 ← 9%</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Links -->
-      <div class="sample-section-title">روابط الحسابات</div>
-      <div>
-        <a class="sample-link" href="#">📺 قناة يوتيوب</a>
-        <a class="sample-link" href="#">📸 انستقرام</a>
-        <a class="sample-link" href="#">🎵 تيك توك</a>
-        <a class="sample-link" href="#">🐦 تويتر/X</a>
-      </div>
-
-      <div class="sample-cta-note">
-        هذا نموذج توضيحي بأرقام حقيقية. <strong>بعد الاشتراك ستحصل على نفس هذه البيانات لمئات المؤثرين</strong> في المملكة والخليج.
-      </div>
-    </div>
-
-    <!-- Locked cards teaser -->
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:32px">+ مئات المؤثرين الآخرين مقفلة حتى الاشتراك 🔒</p>
-    <div class="demo-grid" style="margin-top:16px">
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <div class="demo-avatar">💄</div>
-          <div>
-            <div class="demo-name">نهى نبيل</div>
-            <div class="demo-spec">فاشن — جمال</div>
-          </div>
-        </div>
-        <div class="demo-platforms">
-          <span class="demo-plat">📸 انستقرام</span>
-          <span class="demo-plat">🎵 تيك توك</span>
-          <span class="demo-plat">👻 سناب</span>
-        </div>
-        <div class="demo-followers">إجمالي المتابعين: <strong>20.4M</strong></div>
-        <div class="lock-overlay">
-          <div class="lock-icon">🔒</div>
-          <div class="lock-text">الأسعار وتفاصيل الجمهور<br>للمشتركين فقط</div>
-        </div>
-      </div>
-      <div class="demo-card">
-        <div class="demo-card-header">
-          <div class="demo-avatar">⚽</div>
-          <div>
-            <div class="demo-name">ياسر الشهراني</div>
-            <div class="demo-spec">لاعب نادي الهلال</div>
-          </div>
-        </div>
-        <div class="demo-platforms">
-          <span class="demo-plat">📸 انستقرام</span>
-          <span class="demo-plat">🐦 تويتر/X</span>
-        </div>
-        <div class="demo-followers">إجمالي المتابعين: <strong>3.1M</strong></div>
-        <div class="lock-overlay">
-          <div class="lock-icon">🔒</div>
-          <div class="lock-text">الأسعار وتفاصيل الجمهور<br>للمشتركين فقط</div>
-        </div>
-      </div>
+    <div class="section-eyebrow" style="text-align:center"></div>
+    <h2 class="section-title" style="text-align:center"></h2>
+    <p class="section-sub" style="text-align:center;margin:0 auto"></p>
+    <div class="samples" id="samples"></div>
+    <div class="samples-cta">
+      <a href="/?signup=1" class="btn-primary" id="samplesCta"></a>
+      <p class="samples-note" id="samplesNote"></p>
     </div>
   </div>
 </div>
